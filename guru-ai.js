@@ -1,5 +1,4 @@
 (function () {
-(function () {
   const isNetlify = window.location.hostname.includes('netlify.app');
   const AI_CONFIG = {
     endpoint: isNetlify ? '/.netlify/functions/chat' : '/api/chat',
