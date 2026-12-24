@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f2a5c" />
+  <title>AKUNTANSI AI – STIE MAKASSAR</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-row">
+        <h1>AKUNTANSI AI</h1>
+        <span class="badge">v2.0 Final</span>
+      </div>
+      <p class="subtitle">Sekolah Tinggi Ilmu Ekonomi (STIE MAKASSAR)</p>
+    </div>
+    <button type="button" class="icon-btn" id="btn-quick-backup" title="Backup Data" aria-label="Backup Data" onclick="bukaPanelData()">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Status Penyimpanan / Peringatan global -->
+    <div id="storage-warning" class="alert-banner err" style="display:none;"></div>
+
+    <!-- Bar Periode & Nama Usaha (Tampil di Beranda, Catat, Siklus, Laporan) -->
+    <div id="context-bar" class="context-bar">
+      <div class="context-item">
+        <span class="context-label">Usaha</span>
+        <strong id="ctx-business-name" class="context-val">Rini Bakehouse</strong>
+      </div>
+      <div class="context-item context-period">
+        <label for="global-period" class="context-label">Periode</label>
+        <select id="global-period" onchange="ubahPeriodeAktif(this.value)"></select>
+      </div>
+      <span id="ctx-lock-badge" class="lock-pill" style="display:none;">Terkunci</span>
+    </div>
+
+    <!-- ==================== 1. BERANDA ==================== -->
+    <section id="page-beranda" class="page active">
+      <div class="card profile-card">
+        <div class="profile-top">
+          <div>
+            <p class="profile-label">Profil Mahasiswa &amp; Pengembang</p>
+            <p class="profile-name">Muh Ikram</p>
+            <p class="profile-meta">NIM: 26510002 • S1 Akuntansi</p>
+            <p class="profile-campus">Sekolah Tinggi Ilmu Ekonomi (STIE MAKASSAR)</p>
+          </div>
+          <div class="avatar-circle" aria-hidden="true">MI</div>
+        </div>
+        <div class="save-meta-row">
+          <span id="save-status-text">Status: Siap</span>
+          <span id="backup-status-text">Belum ada backup</span>
+        </div>
+      </div>
+
+      <div id="dash-integrity-banner" class="balance-banner balanced">
+        Uji Sistem: SEIMBANG (Debit = Kredit • Aset = L + E)
+      </div>
+
+      <div class="stats-grid">
+        <div class="card kpi-card">
+          <h3>Saldo Kas (1101)</h3>
+          <p class="big-number" id="kpi-kas">Rp0</p>
+          <p class="small-note" id="kpi-kas-note">Akhir periode aktif</p>
+        </div>
+        <div class="card kpi-card">
+          <h3>Total Aset</h3>
+          <p class="big-number" id="kpi-aset">Rp0</p>
+          <p class="small-note" id="kpi-aset-note">Liabilitas + Ekuitas</p>
+        </div>
+        <div class="card kpi-card">
+          <h3>Laba / Rugi Bersih</h3>
+          <p class="big-number" id="kpi-laba">Rp0</p>
+          <p class="small-note" id="kpi-laba-note">Pendapatan − Beban</p>
+        </div>
+        <div class="card kpi-card">
+          <h3>Total Transaksi</h3>
+          <p class="big-number" id="kpi-trx">0</p>
+          <p class="small-note" id="kpi-trx-note">JU + AJP periode ini</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Aksi Cepat</h3>
+        <div class="quick-grid">
+          <button type="button" class="quick-btn" onclick="bukaCatatBaru()">
+            <span class="quick-icon">+</span>
+            <span>Catat Jurnal</span>
+          </button>
+          <button type="button" class="quick-btn" onclick="pindahHalaman('page-laporan')">
+            <span class="quick-icon">📊</span>
+            <span>4 Laporan</span>
+          </button>
+          <button type="button" class="quick-btn" onclick="pindahHalaman('page-siklus'); pindahSubtab('siklus', 'sub-neracasaldo')">
+            <span class="quick-icon">⚖</span>
+            <span>Neraca Saldo</span>
+          </button>
+          <button type="button" class="quick-btn" onclick="pindahHalaman('page-belajar'); pindahSubtab('belajar', 'sub-mentor')">
+            <span class="quick-icon">🎓</span>
+            <span>Latihan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card">
+          <h3>Progres Materi</h3>
+          <p class="mid-number" id="dash-materi-prog">0 / 10</p>
+          <div class="prog-track"><div class="prog-fill" id="dash-materi-bar" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <h3>Skor Latihan</h3>
+          <p class="mid-number" id="dash-quiz-prog">0 / 12</p>
+          <div class="prog-track"><div class="prog-fill emerald" id="dash-quiz-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Pengaturan Usaha &amp; Periode</h3>
+        <div class="form-row-inline">
+          <div class="form-group" style="flex:1; margin-bottom:0;">
+            <label for="input-business-name">Nama Usaha / Entitas</label>
+            <input type="text" id="input-business-name" placeholder="Contoh: Rini Bakehouse" />
+          </div>
+          <button type="button" class="btn-secondary" style="align-self:flex-end;" onclick="simpanNamaUsaha()">Simpan</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-outline" id="btn-toggle-lock" onclick="toggleKunciPeriode()">Kunci Periode Ini</button>
+          <button type="button" class="btn-outline" onclick="tambahPeriodeManual()">+ Tambah Periode</button>
+        </div>
+        <p class="small-note">Periode yang dikunci tidak dapat diubah atau dihapus transaksinya sebelum dibuka kembali.</p>
+      </div>
+
+      <div class="card">
+        <h3>Contoh Kasus Siap Uji</h3>
+        <p class="small-note" style="margin-bottom:8px;">Pilih kasus untuk langsung memeriksa alur lengkap dari Jurnal Umum sampai 4 Laporan Keuangan:</p>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" onclick="konfirmasiMuatKasus('uji5')">Kasus Uji 5 Transaksi</button>
+          <button type="button" class="btn-secondary" onclick="konfirmasiMuatKasus('rini')">Studi Kasus Rini Bakehouse</button>
+        </div>
+        <p class="small-note">Kasus Uji 5 Transaksi memuat skenario usaha jasa (Modal Rp15 jt, Perlengkapan Rp2 jt, Sewa Rp1 jt, Pendapatan Jasa Rp3 jt, Listrik Rp300 rb).</p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CATAT ==================== -->
+    <section id="page-catat" class="page">
+      <h2>Pencatatan &amp; Riwayat</h2>
+
+      <div class="subtab-bar" data-group="catat">
+        <button type="button" class="subtab-btn active" data-subtab="sub-form-jurnal" onclick="pindahSubtab('catat','sub-form-jurnal')">Input Jurnal</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-riwayat" onclick="pindahSubtab('catat','sub-riwayat')">Riwayat</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-coa" onclick="pindahSubtab('catat','sub-coa')">Daftar Akun</button>
+      </div>
+
+      <!-- Sub-tab: Form Input Jurnal (JU / AJP, Sederhana / Majemuk) -->
+      <div id="sub-form-jurnal" class="subtab-content active" data-group="catat">
+        <div id="edit-mode-banner" class="alert-banner warn" style="display:none;">
+          <span>Mode Ubah Transaksi: <strong id="edit-ref-label"></strong></span>
+          <button type="button" class="btn-mini" onclick="batalEdit()">Batal</button>
+        </div>
+
+        <div class="card">
+          <h3>Formulir Transaksi (Double-Entry)</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="entry-sumber">Jenis Jurnal</label>
+              <select id="entry-sumber" onchange="gantiJenisJurnal()">
+                <option value="JU">Jurnal Umum (JU)</option>
+                <option value="AJP">Penyesuaian (AJP)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="entry-tgl">Tanggal Transaksi</label>
+              <input type="date" id="entry-tgl" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="entry-ket">Keterangan Transaksi</label>
+            <input type="text" id="entry-ket" placeholder="Contoh: Pemilik menyetorkan modal tunai" maxlength="160" />
+          </div>
+
+          <div class="form-group">
+            <label for="entry-arus">Klasifikasi Arus Kas (jika melibatkan Kas 1101)</label>
+            <select id="entry-arus">
+              <option value="auto">Otomatis (sesuai akun lawan)</option>
+              <option value="operasi">Aktivitas Operasi</option>
+              <option value="investasi">Aktivitas Investasi (Aset Tetap)</option>
+              <option value="pendanaan">Aktivitas Pendanaan (Modal/Bank)</option>
+            </select>
+          </div>
+
+          <div class="mode-switch">
+            <button type="button" id="btn-mode-simple" class="mode-btn active" onclick="gantiModeInput('simple')">Sederhana (1D / 1K)</button>
+            <button type="button" id="btn-mode-compound" class="mode-btn" onclick="gantiModeInput('compound')">Majemuk (Multi-baris)</button>
+          </div>
+
+          <!-- Mode Sederhana -->
+          <div id="input-mode-simple">
+            <div class="form-group">
+              <label for="simple-debit">Akun Debit (+Aset / +Beban / -Utang)</label>
+              <select id="simple-debit"></select>
+            </div>
+            <div class="form-group">
+              <label for="simple-kredit">Akun Kredit (+Utang / +Modal / +Pendapatan / -Aset)</label>
+              <select id="simple-kredit"></select>
+            </div>
+            <div class="form-group">
+              <label for="simple-nominal">Nominal Rupiah (bilangan bulat, tanpa titik)</label>
+              <input type="number" id="simple-nominal" inputmode="numeric" step="1" min="1" placeholder="Contoh: 15000000" oninput="updatePreviewNominal('simple-nominal','simple-preview')" />
+              <div id="simple-preview" class="nominal-preview">Pratinjau: Rp0</div>
+            </div>
+          </div>
+
+          <!-- Mode Majemuk -->
+          <div id="input-mode-compound" style="display:none;">
+            <p class="small-note" style="margin-bottom:8px;">Tambahkan minimal 2 baris. Isi nominal pada kolom Debit <strong>atau</strong> Kredit di setiap baris.</p>
+            <div id="compound-lines"></div>
+            <button type="button" class="btn-outline" style="width:100%; margin-top:6px;" onclick="tambahBarisMajemuk()">+ Tambah Baris Akun</button>
+            <div class="compound-summary" id="compound-summary">
+              <div>Debit: <strong id="cmp-total-d">Rp0</strong></div>
+              <div>Kredit: <strong id="cmp-total-k">Rp0</strong></div>
+              <div>Selisih: <strong id="cmp-selisih">Rp0</strong></div>
+            </div>
+          </div>
+
+          <div id="entry-error" class="error-box" style="display:none;"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-simpan-entry" onclick="simpanTransaksiJurnal()">Simpan Transaksi</button>
+            <button type="button" class="btn-outline" onclick="bersihkanFormEntry()">Bersihkan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Petunjuk Singkat Debit &amp; Kredit</h3>
+          <ul class="mini-rules">
+            <li><strong>Aset &amp; Beban &amp; Prive:</strong> Bertambah di <strong>Debit</strong>, berkurang di <strong>Kredit</strong>.</li>
+            <li><strong>Liabilitas, Modal, Pendapatan &amp; Akum. Penyusutan:</strong> Bertambah di <strong>Kredit</strong>, berkurang di <strong>Debit</strong>.</li>
+            <li><strong>Contoh Beli Campuran:</strong> Gunakan mode <em>Majemuk</em>, mis. Debit Peralatan Rp3 jt, Kredit Kas Rp1 jt, Kredit Utang Usaha Rp2 jt.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Riwayat & Pencarian -->
+      <div id="sub-riwayat" class="subtab-content" data-group="catat">
+        <div class="card">
+          <h3>Pencarian &amp; Filter Riwayat</h3>
+          <div class="form-group">
+            <label for="search-q">Cari keterangan, nomor bukti, akun, atau nominal</label>
+            <input type="search" id="search-q" placeholder="Ketik kata kunci..." oninput="renderRiwayat()" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="filter-sumber">Sumber</label>
+              <select id="filter-sumber" onchange="renderRiwayat()">
+                <option value="ALL">Semua (JU + AJP)</option>
+                <option value="JU">Jurnal Umum (JU)</option>
+                <option value="AJP">Penyesuaian (AJP)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-sort">Urutan</label>
+              <select id="filter-sort" onchange="renderRiwayat()">
+                <option value="DESC">Terbaru dulu</option>
+                <option value="ASC">Terlama dulu</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label for="filter-akun-riwayat">Filter Akun</label>
+            <select id="filter-akun-riwayat" onchange="renderRiwayat()"></select>
+          </div>
+          <div class="small-note" id="riwayat-summary">Menampilkan 0 transaksi</div>
+        </div>
+
+        <div id="riwayat-list"></div>
+      </div>
+
+      <!-- Sub-tab: Daftar Akun (COA) -->
+      <div id="sub-coa" class="subtab-content" data-group="catat">
+        <div class="card">
+          <h3 id="coa-form-title">Tambah Akun Baru (COA)</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="coa-kode">Kode (4 digit)</label>
+              <input type="text" id="coa-kode" inputmode="numeric" maxlength="4" placeholder="Contoh: 5109" />
+            </div>
+            <div class="form-group">
+              <label for="coa-kelompok">Kelompok</label>
+              <select id="coa-kelompok" onchange="sesuaikanSubKelompok()">
+                <option value="Aset">Aset</option>
+                <option value="Liabilitas">Liabilitas</option>
+                <option value="Ekuitas">Ekuitas</option>
+                <option value="Pendapatan">Pendapatan</option>
+                <option value="Beban">Beban</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="coa-nama">Nama Akun</label>
+            <input type="text" id="coa-nama" placeholder="Contoh: Beban Promosi" maxlength="60" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="coa-sub">Sub-kelompok</label>
+              <select id="coa-sub"></select>
+            </div>
+            <div class="form-group">
+              <label for="coa-normal">Saldo Normal</label>
+              <select id="coa-normal">
+                <option value="Debit">Debit</option>
+                <option value="Kredit">Kredit</option>
+              </select>
+            </div>
+          </div>
+          <div id="coa-error" class="error-box" style="display:none;"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-simpan-coa" onclick="simpanAkunCOA()">Simpan Akun</button>
+            <button type="button" class="btn-outline" id="btn-batal-coa" style="display:none;" onclick="batalEditCOA()">Batal</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Daftar Akun Aktif (<span id="coa-count">0</span> Akun)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Akun</th>
+                  <th>Kelompok</th>
+                  <th>Normal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="coa-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SIKLUS ==================== -->
+    <section id="page-siklus" class="page">
+      <h2>Siklus Akuntansi Otomatis</h2>
+
+      <div class="subtab-bar" data-group="siklus">
+        <button type="button" class="subtab-btn active" data-subtab="sub-persamaan" onclick="pindahSubtab('siklus','sub-persamaan')">Persamaan</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-bukubesar" onclick="pindahSubtab('siklus','sub-bukubesar')">Buku Besar</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-neracasaldo" onclick="pindahSubtab('siklus','sub-neracasaldo')">Neraca Saldo</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-lajur" onclick="pindahSubtab('siklus','sub-lajur')">Lajur</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-penutup" onclick="pindahSubtab('siklus','sub-penutup')">Penutup</button>
+      </div>
+
+      <!-- Sub-tab: Persamaan Dasar (Otomatis dari Jurnal + Simulator) -->
+      <div id="sub-persamaan" class="subtab-content active" data-group="siklus">
+        <div id="pda-banner" class="balance-banner balanced">Persamaan Dasar: SEIMBANG</div>
+        <div class="card">
+          <h3>Persamaan Dasar Otomatis (Dari Jurnal Umum &amp; AJP)</h3>
+          <p class="small-note" style="margin-bottom:8px;">Setiap transaksi yang dicatat otomatis membentuk tabel saldo berjalan <strong>Aset = Liabilitas + Ekuitas</strong>. Geser tabel ke kanan untuk melihat semua kolom.</p>
+          <div class="table-wrap">
+            <table class="data-table sticky-first">
+              <thead>
+                <tr>
+                  <th>Ref / Ket.</th>
+                  <th class="num">Kas</th>
+                  <th class="num">Piutang</th>
+                  <th class="num">Perlengkapan</th>
+                  <th class="num">Aset Lain &amp; Tetap</th>
+                  <th class="num">Total Aset</th>
+                  <th class="num">Liabilitas</th>
+                  <th class="num">Ekuitas</th>
+                  <th>Cek</th>
+                </tr>
+              </thead>
+              <tbody id="pda-auto-tbody"></tbody>
+              <tfoot id="pda-auto-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Simulator Latihan Mandiri (Terpisah dari Laporan)</h3>
+          <p class="small-note" style="margin-bottom:8px;">Gunakan kalkulator ini untuk mencoba logika perubahan Aset, Liabilitas, dan Ekuitas tanpa memengaruhi Jurnal Umum utama.</p>
+          <div class="form-group">
+            <label for="sim-ket">Keterangan Latihan</label>
+            <input type="text" id="sim-ket" placeholder="Contoh: Beli peralatan tunai" />
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="sim-aset">Aset (Rp)</label>
+              <input type="number" id="sim-aset" value="0" step="1" />
+            </div>
+            <div class="form-group">
+              <label for="sim-liab">Liabilitas (Rp)</label>
+              <input type="number" id="sim-liab" value="0" step="1" />
+            </div>
+            <div class="form-group">
+              <label for="sim-ek">Ekuitas (Rp)</label>
+              <input type="number" id="sim-ek" value="0" step="1" />
+            </div>
+          </div>
+          <div id="sim-error" class="error-box" style="display:none;"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="tambahSimulasi()">Uji &amp; Catat</button>
+            <button type="button" class="btn-danger" onclick="konfirmasiResetSimulasi()">Reset</button>
+          </div>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Keterangan</th><th class="num">Aset</th><th class="num">Liabilitas</th><th class="num">Ekuitas</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="sim-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Buku Besar -->
+      <div id="sub-bukubesar" class="subtab-content" data-group="siklus">
+        <div class="card">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="buku-filter">Tampilkan Buku Besar Akun</label>
+            <select id="buku-filter" onchange="renderBukuBesar()"></select>
+          </div>
+        </div>
+        <div id="buku-container"></div>
+      </div>
+
+      <!-- Sub-tab: Neraca Saldo -->
+      <div id="sub-neracasaldo" class="subtab-content" data-group="siklus">
+        <div id="ns-banner" class="balance-banner balanced">Neraca Saldo: SEIMBANG</div>
+
+        <div class="card">
+          <h3>Neraca Saldo (Sebelum Penyesuaian)</h3>
+          <div class="stats-grid compact">
+            <div><span class="small-note">Total Debit</span><p class="mid-number" id="ns-debit">Rp0</p></div>
+            <div><span class="small-note">Total Kredit</span><p class="mid-number" id="ns-kredit">Rp0</p></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Kode</th><th>Nama Akun</th><th class="num">Debit</th><th class="num">Kredit</th></tr></thead>
+              <tbody id="ns-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Neraca Saldo Disesuaikan (Setelah AJP)</h3>
+          <div class="stats-grid compact">
+            <div><span class="small-note">Total Debit</span><p class="mid-number" id="nsd-debit">Rp0</p></div>
+            <div><span class="small-note">Total Kredit</span><p class="mid-number" id="nsd-kredit">Rp0</p></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Kode</th><th>Nama Akun</th><th class="num">Debit</th><th class="num">Kredit</th></tr></thead>
+              <tbody id="nsd-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Neraca Lajur 10 Kolom -->
+      <div id="sub-lajur" class="subtab-content" data-group="siklus">
+        <div class="card">
+          <h3>Neraca Lajur (Worksheet 10 Kolom)</h3>
+          <p class="small-note" style="margin-bottom:8px;">Kolom <strong>Kode &amp; Nama Akun</strong> menempel di kiri saat Anda menggeser tabel ke kanan.</p>
+          <div class="table-wrap">
+            <table class="data-table lajur-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="sticky-col-1">Kode</th>
+                  <th rowspan="2" class="sticky-col-2">Nama Akun</th>
+                  <th colspan="2">Neraca Saldo</th>
+                  <th colspan="2">Penyesuaian</th>
+                  <th colspan="2">NS Disesuaikan</th>
+                  <th colspan="2">Laba Rugi</th>
+                  <th colspan="2">Posisi Keuangan</th>
+                </tr>
+                <tr>
+                  <th>D</th><th>K</th>
+                  <th>D</th><th>K</th>
+                  <th>D</th><th>K</th>
+                  <th>D</th><th>K</th>
+                  <th>D</th><th>K</th>
+                </tr>
+              </thead>
+              <tbody id="lajur-tbody"></tbody>
+              <tfoot id="lajur-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Jurnal Penutup & NS Setelah Penutupan -->
+      <div id="sub-penutup" class="subtab-content" data-group="siklus">
+        <div class="card">
+          <h3>Jurnal Penutup Otomatis</h3>
+          <p class="small-note" style="margin-bottom:8px;">Dihitung otomatis dari saldo periode aktif tanpa mengosongkan Laporan Laba Rugi. Digunakan untuk mengenolkan akun nominal (Pendapatan, Beban, Prive) ke Modal Pemilik.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Keterangan / Akun</th><th class="num">Debit</th><th class="num">Kredit</th></tr></thead>
+              <tbody id="penutup-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Neraca Saldo Setelah Penutupan</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Kode</th><th>Nama Akun Riil</th><th class="num">Debit</th><th class="num">Kredit</th></tr></thead>
+              <tbody id="nssp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. LAPORAN ==================== -->
+    <section id="page-laporan" class="page">
+      <h2>Laporan Keuangan</h2>
+
+      <div id="lap-status-banner" class="balance-banner balanced">
+        Uji Akurasi: SEIMBANG
+      </div>
+
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button type="button" class="btn-primary" onclick="cetakLaporan()">Cetak / PDF</button>
+        <button type="button" class="btn-outline" onclick="eksporCSVLaporan()">Ekspor CSV</button>
+        <button type="button" class="btn-outline" onclick="bukaPanelData()">Backup</button>
+      </div>
+
+      <div id="print-area">
+        <div class="print-header">
+          <h2 id="print-title">Rini Bakehouse</h2>
+          <p id="print-subtitle">Laporan Keuangan • Periode: Semua</p>
+          <p>Disusun dengan AKUNTANSI AI — Muh Ikram (26510002), STIE MAKASSAR</p>
+        </div>
+
+        <div class="card report-card">
+          <h3>1. Laporan Laba Rugi</h3>
+          <div id="lap-lr"></div>
+        </div>
+
+        <div class="card report-card">
+          <h3>2. Laporan Perubahan Modal (Ekuitas)</h3>
+          <div id="lap-ekuitas"></div>
+        </div>
+
+        <div class="card report-card">
+          <h3>3. Laporan Posisi Keuangan (Neraca)</h3>
+          <div id="lap-neraca"></div>
+        </div>
+
+        <div class="card report-card">
+          <h3>4. Laporan Arus Kas (Metode Langsung)</h3>
+          <div id="lap-aruskas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. BELAJAR & DATA ==================== -->
+    <section id="page-belajar" class="page">
+      <h2>Belajar, Panduan &amp; Data</h2>
+
+      <div class="subtab-bar" data-group="belajar">
+        <button type="button" class="subtab-btn active" data-subtab="sub-materi" onclick="pindahSubtab('belajar','sub-materi')">Materi</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-mentor" onclick="pindahSubtab('belajar','sub-mentor')">Mentor</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-guru-ai" onclick="pindahSubtab('belajar','sub-guru-ai')">Guru AI</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-panduan" onclick="pindahSubtab('belajar','sub-panduan')">Panduan</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-data" onclick="pindahSubtab('belajar','sub-data')">Data</button>
+      </div>
+
+      <!-- Sub-tab: Materi 1-10 -->
+      <div id="sub-materi" class="subtab-content active" data-group="belajar">
+        <p class="desc">Baca konsepnya dulu sebelum menghafal rumus. Tandai selesai saat Anda sudah paham.</p>
+        <div id="materi-list"></div>
+      </div>
+
+      <!-- Sub-tab: Mentor & Latihan Offline (Mengganti placeholder Guru AI) -->
+      <div id="sub-mentor" class="subtab-content" data-group="belajar">
+        <div class="card">
+          <h3>Mentor &amp; Latihan Mandiri (Offline)</h3>
+          <p class="small-note">Mode ini berjalan 100% di HP Anda tanpa internet dan tanpa API key eksternal. Jawaban tidak langsung dibuka—pilih jawaban dulu untuk dinilai dan melihat penjelasan kesalahannya.</p>
+          <div class="stats-grid compact" style="margin-top:10px; margin-bottom:6px;">
+            <div><span class="small-note">Penguasaan Soal</span><p class="mid-number" id="quiz-score-text">0 / 12 benar</p></div>
+            <div><span class="small-note">Rekomendasi</span><p class="small-note" id="quiz-reco-text" style="font-weight:600; color:#0f2a5c;">Mulai dari Level Dasar</p></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-danger" onclick="konfirmasiResetQuiz()">Ulangi Semua Soal</button>
+          </div>
+        </div>
+        <div id="quiz-list"></div>
+      </div>
+
+      <!-- Sub-tab: Guru AI Chat -->
+      <div id="sub-guru-ai" class="subtab-content" data-group="belajar">
+        <section class="ai-chat-card">
+          <header class="ai-chat-header">
+            <div>
+              <strong>Guru AI</strong>
+              <small id="ai-status">Siap bantu belajar &amp; cek transaksi</small>
+            </div>
+            <button type="button" id="ai-clear-btn" class="ai-btn-ghost">Bersihkan</button>
+          </header>
+
+          <div id="ai-messages" class="ai-messages" aria-live="polite"></div>
+
+          <div class="ai-quick-prompts">
+            <button type="button" data-prompt="Jelaskan aturan debit dan kredit untuk kas dan modal">Debit/Kredit</button>
+            <button type="button" data-prompt="Analisis ringkasan transaksi Rini Bakehouse yang sedang tercatat">Cek Data</button>
+            <button type="button" data-prompt="Buatkan 1 soal latihan jurnal umum singkat">Latihan Soal</button>
+          </div>
+
+          <form id="ai-chat-form" class="ai-chat-form">
+            <input
+              type="text"
+              id="ai-input"
+              placeholder="Tanya soal jurnal, akun, atau transaksi..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="ai-send-btn">Kirim</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Sub-tab: Panduan Pemula & Checklist Siap Kerja -->
+      <div id="sub-panduan" class="subtab-content" data-group="belajar">
+        <div class="card">
+          <h3>Panduan Penggunaan bagi Pemula</h3>
+          <ol class="guide-list">
+            <li><strong>Atur nama usaha &amp; periode:</strong> Buka <em>Beranda</em> → isi nama usaha (mis. <em>Rini Bakehouse</em>) lalu pilih bulan transaksi di bilah <em>Periode</em>.</li>
+            <li><strong>Catat transaksi:</strong> Buka <em>Catat</em> → <em>Input Jurnal</em>. Pilih mode <em>Sederhana</em> (1 Debit, 1 Kredit) atau <em>Majemuk</em> (campuran tunai + utang). Cek pratinjau rupiah agar nol tidak kurang atau lebih.</li>
+            <li><strong>Periksa riwayat &amp; ubah:</strong> Buka <em>Catat</em> → <em>Riwayat</em> untuk mencari, mengubah, atau menghapus transaksi (selalu ada konfirmasi sebelum terhapus).</li>
+            <li><strong>Pantau siklus otomatis:</strong> Buka <em>Siklus</em> untuk memeriksa Persamaan Dasar, Buku Besar, Neraca Saldo, Neraca Lajur, hingga Jurnal Penutup.</li>
+            <li><strong>Baca 4 Laporan &amp; cetak:</strong> Buka <em>Laporan</em> dan pastikan banner atas berwarna hijau (<strong>SEIMBANG</strong>). Untuk menyimpan PDF di Android, buka file <code>index.html</code> melalui Google Chrome lalu tekan <em>Cetak / PDF</em>.</li>
+            <li><strong>Rutin buat cadangan:</strong> Buka <em>Belajar</em> → <em>Data</em> → unduh file JSON atau tekan <em>Salin Teks Cadangan</em> lalu tempel ke Catatan/Google Drive Anda.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Checklist Kesiapan Kerja Admin &amp; Akunting</h3>
+          <p class="small-note" style="margin-bottom:8px;">Tandai keterampilan yang sudah Anda praktikkan dengan benar:</p>
+          <div id="checklist-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Catatan Lingkungan Android (TrebEdit)</h3>
+          <ul class="mini-rules">
+            <li><strong>Unduh / Cetak PDF:</strong> Di layar <em>preview</em> TrebEdit, fitur cetak dan unduh file kadang dibatasi WebView. Gunakan tombol <em>Salin Teks JSON</em> untuk backup instan, atau buka file <code>index.html</code> melalui <strong>Google Chrome</strong> bila ingin mencetak PDF dan mengunduh CSV/JSON.</li>
+            <li><strong>Keamanan Data:</strong> Data tersimpan di memori browser lokal (<code>localStorage</code>). Menghapus cache/data aplikasi akan menghapus catatan jika belum di-backup.</li>
+            <li><strong>Publikasi Online &amp; PWA:</strong> Untuk membagikan link publik dan bisa diinstal offline di HP teman, unggah ketiga file (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>) ke GitHub Pages atau Netlify gratis.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Manajemen Data, Backup & Restore -->
+      <div id="sub-data" class="subtab-content" data-group="belajar">
+        <div class="card">
+          <h3>Pencadangan (Backup)</h3>
+          <p class="small-note" style="margin-bottom:8px;">Simpan seluruh akun kustom, Jurnal Umum, AJP, progres materi, skor latihan, dan kunci periode dalam format JSON.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="eksporJSON()">Unduh Backup JSON</button>
+            <button type="button" class="btn-secondary" onclick="salinBackupTeks()">Salin Teks JSON</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-outline" onclick="eksporCSVJurnal()">Ekspor Jurnal CSV</button>
+            <button type="button" class="btn-outline" onclick="eksporCSVLaporan()">Ekspor Laporan CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Pemulihan (Restore)</h3>
+          <p class="small-note" style="margin-bottom:8px;">File JSON diperiksa strukturnya dan keseimbangan Debit = Kredit sebelum memulihkan data.</p>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <label class="btn-outline file-btn">
+              Pilih File Backup (.json)
+              <input type="file" id="import-file" accept=".json,application/json,text/plain" onchange="imporFileJSON(event)" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="paste-json">Atau Tempel Teks Backup JSON (Alternatif TrebEdit)</label>
+            <textarea id="paste-json" rows="4" placeholder='{"format":"AKUNTANSI_AI_V2", ...}'></textarea>
+          </div>
+          <button type="button" class="btn-primary" onclick="imporTeksJSON()">Validasi &amp; Pulihkan Teks JSON</button>
+        </div>
+
+        <div class="card danger-zone">
+          <h3>Zona Hati-hati</h3>
+          <p class="small-note" style="margin-bottom:8px;">Sebaiknya unduh atau salin backup JSON sebelum menghapus seluruh data.</p>
+          <button type="button" class="btn-danger" onclick="konfirmasiResetSemua()">Reset Seluruh Data Aplikasi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigasi Bawah 5 Tab (Ramah Layar 360px Android) -->
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button type="button" class="nav-btn active" data-target="page-beranda" onclick="pindahHalaman('page-beranda')">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="page-catat" onclick="pindahHalaman('page-catat')">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span>Catat</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="page-siklus" onclick="pindahHalaman('page-siklus')">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      <span>Siklus</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="page-laporan" onclick="pindahHalaman('page-laporan')">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Laporan</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="page-belajar" onclick="pindahHalaman('page-belajar')">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Belajar</span>
+    </button>
+  </nav>
+
+  <!-- Modal Konfirmasi Kustom (Aman di WebView Android / TrebEdit) -->
+  <div id="modal-overlay" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="modal-title">Konfirmasi</h3>
+      <p id="modal-message" class="modal-text"></p>
+      <div id="modal-extra"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="modal-cancel">Batal</button>
+        <button type="button" class="btn-primary" id="modal-confirm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+  <script src="guru-ai.js"></script>
+</body>
+</html>
