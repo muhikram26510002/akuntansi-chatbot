@@ -3,23 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Akuntansi AI — Belajar Akuntansi Bersama S3RVOX AI STIE MAKASSAR </title>
+  <title>Akuntansi AI — Belajar Akuntansi Bersama S3RVOX AI STIE MAKASSAR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-    <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <!-- Preview Link WhatsApp / Sosmed -->
+  <!-- Preview Link WhatsApp / Sosmed -->
   <meta property="og:title" content="S3RVOX AI STIE — Belajar Akuntansi Bersama AI" />
-  <meta property="og:description" content="Platform belajar akuntansi interaktif berbasis AI untuk mahasiswa STIE Makassar. Tanya materi, latihan soal, dan cek progres langsung dari HP." />
+  <meta property="og:description" content="Platform belajar akuntansi interaktif berbasis AI untuk mahasiswa STIE Makassar. Tanya materi, latihan soal, simulasi kantor, dan cek progres langsung dari HP." />
   <meta property="og:image" content="https://akuntansi-chatbot.vercel.app/logo-banner.png" />
   <meta property="og:url" content="https://akuntansi-chatbot.vercel.app/" />
   <meta property="og:type" content="website" />
+
+  <!-- Gaya tambahan khusus Modul Simulasi Perkantoran (ringan & otomatis ikut tema gelap/terang) -->
+  <style>
+    .sim-subtabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .sim-subtabs::-webkit-scrollbar { display: none; }
+    .sim-subtab {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-subtab.active {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #4f46e5;
+    }
+    .sim-panel { display: none; }
+    .sim-panel.active { display: block; }
+    .sim-card {
+      background: var(--card-bg, rgba(255,255,255,0.9));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    [data-theme="dark"] .sim-card {
+      background: rgba(30, 41, 59, 0.75);
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+    .sim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 768px) {
+      .sim-kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .sim-kpi {
+      background: var(--card-bg, rgba(255,255,255,0.9));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    [data-theme="dark"] .sim-kpi {
+      background: rgba(30, 41, 59, 0.75);
+    }
+    .sim-kpi span { display: block; font-size: 0.75rem; opacity: 0.75; margin-bottom: 4px; }
+    .sim-kpi strong { font-size: 1rem; font-weight: 700; color: #4f46e5; }
+    [data-theme="dark"] .sim-kpi strong { color: #a5b4fc; }
+    .sim-kpi.profit strong { color: #059669; }
+    .sim-kpi.loss strong { color: #dc2626; }
+    .sim-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .sim-form-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .sim-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
+    .sim-field input, .sim-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+    }
+    .sim-table-wrap { overflow-x: auto; }
+    .sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 560px;
+    }
+    .sim-table th, .sim-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      text-align: left;
+    }
+    .sim-table th { font-weight: 700; background: rgba(79, 70, 229, 0.08); }
+    .sim-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sim-badge-ok {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15); color: #059669; font-size: 0.78rem; font-weight: 700;
+    }
+    .sim-badge-err {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(239, 68, 68, 0.15); color: #dc2626; font-size: 0.78rem; font-weight: 700;
+    }
+    .sim-note {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-left: 3px solid #4f46e5;
+      background: rgba(79, 70, 229, 0.06);
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+  </style>
 </head>
 <body>
   <!-- TOP HEADER -->
@@ -35,8 +151,9 @@
 
       <nav class="desktop-nav" aria-label="Navigasi Utama">
         <button class="nav-link active" data-nav="beranda">Beranda</button>
-        <button class="nav-link" data-nav="chat">Chat S3RVOX AI </button>
+        <button class="nav-link" data-nav="chat">Chat S3RVOX AI</button>
         <button class="nav-link" data-nav="materi">Materi</button>
+        <button class="nav-link" data-nav="simulasi">Simulasi Kantor</button>
         <button class="nav-link" data-nav="latihan">Latihan</button>
         <button class="nav-link" data-nav="progres">Progres Belajar</button>
       </nav>
@@ -62,6 +179,7 @@
           </p>
           <div class="hero-cta">
             <button class="btn btn-primary" type="button" data-nav="chat">Mulai Belajar</button>
+            <button class="btn btn-secondary" type="button" data-nav="simulasi">Simulasi Kantor</button>
             <button class="btn btn-secondary" type="button" id="btn-jelajahi-fitur">Jelajahi Fitur</button>
           </div>
           <div class="hero-mini-stats">
@@ -127,9 +245,9 @@
           </article>
 
           <article class="feature-card">
-            <div class="fc-icon">🎯</div>
-            <h3>Latihan & Koreksi Otomatis</h3>
-            <p>Soal pilihan ganda interaktif lengkap dengan penjelasan benar/salah, skor langsung, dan tantangan harian.</p>
+            <div class="fc-icon">🏢</div>
+            <h3>Simulasi Kerja Perkantoran</h3>
+            <p>Praktik langsung mengelola transaksi, jurnal umum, buku kas, laporan laba rugi, neraca, dan kalkulator akuntansi.</p>
           </article>
         </div>
       </div>
@@ -148,7 +266,6 @@
     <!-- ==================== 2. CHAT GURU AI (INSTAGRAM DM STYLE) ==================== -->
     <section id="view-chat" class="view">
       <div class="chat-shell">
-        <!-- Header Percakapan -->
         <div class="chat-header">
           <div class="chat-identity">
             <div class="chat-avatar">
@@ -165,10 +282,8 @@
           </button>
         </div>
 
-        <!-- Area Percakapan -->
         <div id="ai-messages" class="chat-messages" aria-live="polite"></div>
 
-        <!-- Prompt Cepat -->
         <div class="ai-quick-prompts" aria-label="Pertanyaan Cepat">
           <button type="button" data-prompt="Jelaskan aturan debit dan kredit dari nol dengan contoh sederhana.">Debit/Kredit</button>
           <button type="button" data-prompt="Jelaskan persamaan dasar akuntansi (Aset = Liabilitas + Ekuitas) dengan contoh transaksi.">Persamaan Dasar</button>
@@ -177,7 +292,6 @@
           <button type="button" data-prompt="Buatkan 1 soal latihan jurnal umum singkat beserta pilihan jawabannya.">Latihan Soal</button>
         </div>
 
-        <!-- Kolom Input Modern -->
         <form id="ai-chat-form" class="chat-input-bar" autocomplete="off">
           <input
             id="ai-input"
@@ -231,6 +345,164 @@
       </div>
     </div>
 
+    <!-- ==================== 3B. SIMULASI AKUNTANSI PERKANTORAN (BARU) ==================== -->
+    <section id="view-simulasi" class="view">
+      <div class="page-head">
+        <h2>Simulasi Akuntansi Perkantoran</h2>
+        <p>Studi kasus <strong>CV Celebes Niaga Mandiri (Makassar)</strong> — dari bukti transaksi awal sampai laporan keuangan otomatis.</p>
+      </div>
+
+      <div class="sim-subtabs" role="tablist" aria-label="Submenu Simulasi">
+        <button class="sim-subtab active" data-simtab="dashboard" type="button">Dashboard</button>
+        <button class="sim-subtab" data-simtab="input" type="button">Input Transaksi</button>
+        <button class="sim-subtab" data-simtab="jurnal" type="button">Jurnal & Buku Kas</button>
+        <button class="sim-subtab" data-simtab="laporan" type="button">Laporan Keuangan</button>
+        <button class="sim-subtab" data-simtab="kalkulator" type="button">Kalkulator & Cash Opname</button>
+      </div>
+
+      <!-- Panel Dashboard -->
+      <div id="simpanel-dashboard" class="sim-panel active">
+        <div class="sim-kpi-grid" id="sim-kpi-container"></div>
+        <div class="sim-card">
+          <h3>Status Keseimbangan Pembukuan</h3>
+          <div id="sim-balance-status"></div>
+          <div class="sim-note" id="sim-cash-vs-profit"></div>
+        </div>
+        <div class="sim-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3>Data Simulasi</h3>
+            <button id="sim-reset-btn" class="text-danger-btn" type="button">Reset ke Data Awal</button>
+          </div>
+          <p style="font-size:0.85rem;opacity:0.8;margin:6px 0 0;">Semua angka dihitung otomatis dari transaksi yang ada dan tersimpan di browser HP kamu.</p>
+        </div>
+      </div>
+
+      <!-- Panel Input Transaksi -->
+      <div id="simpanel-input" class="sim-panel">
+        <div class="sim-card">
+          <h3>Tambah Transaksi Baru (Double-Entry)</h3>
+          <form id="sim-tx-form" class="sim-form-grid" autocomplete="off">
+            <div class="sim-field">
+              <label for="sim-date">Tanggal</label>
+              <input id="sim-date" type="date" required value="2027-01-15" />
+            </div>
+            <div class="sim-field">
+              <label for="sim-ref">No. Bukti (Nota/BKM/BKK)</label>
+              <input id="sim-ref" type="text" placeholder="mis. BKK-005" required />
+            </div>
+            <div class="sim-field" style="grid-column: 1 / -1;">
+              <label for="sim-desc">Keterangan Transaksi</label>
+              <input id="sim-desc" type="text" placeholder="mis. Bayar tagihan internet kantor" required />
+            </div>
+            <div class="sim-field">
+              <label for="sim-debit">Akun Debit</label>
+              <select id="sim-debit" required></select>
+            </div>
+            <div class="sim-field">
+              <label for="sim-credit">Akun Kredit</label>
+              <select id="sim-credit" required></select>
+            </div>
+            <div class="sim-field" style="grid-column: 1 / -1;">
+              <label for="sim-amount">Nominal (Rp)</label>
+              <input id="sim-amount" type="number" min="1" step="1" placeholder="mis. 450000" required />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button class="btn btn-primary btn-sm" type="submit">Simpan ke Jurnal & Laporan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Panel Jurnal & Buku Kas -->
+      <div id="simpanel-jurnal" class="sim-panel">
+        <div class="sim-card">
+          <h3>Jurnal Umum</h3>
+          <div class="sim-table-wrap">
+            <table class="sim-table">
+              <thead>
+                <tr>
+                  <th>Tgl</th>
+                  <th>Bukti</th>
+                  <th>Keterangan</th>
+                  <th>Akun</th>
+                  <th class="sim-num">Debit (Rp)</th>
+                  <th class="sim-num">Kredit (Rp)</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sim-jurnal-body"></tbody>
+              <tfoot id="sim-jurnal-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="sim-card">
+          <h3>Buku Kas & Bank Harian (Saldo Berjalan)</h3>
+          <div class="sim-table-wrap">
+            <table class="sim-table">
+              <thead>
+                <tr>
+                  <th>Tgl</th>
+                  <th>Bukti</th>
+                  <th>Keterangan</th>
+                  <th class="sim-num">Masuk (Rp)</th>
+                  <th class="sim-num">Keluar (Rp)</th>
+                  <th class="sim-num">Saldo (Rp)</th>
+                </tr>
+              </thead>
+              <tbody id="sim-kas-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Laporan Keuangan -->
+      <div id="simpanel-laporan" class="sim-panel">
+        <div class="sim-card">
+          <h3>Laporan Laba Rugi</h3>
+          <div id="sim-report-pnl"></div>
+        </div>
+        <div class="sim-card">
+          <h3>Laporan Perubahan Modal</h3>
+          <div id="sim-report-equity"></div>
+        </div>
+        <div class="sim-card">
+          <h3>Neraca (Laporan Posisi Keuangan)</h3>
+          <div id="sim-report-bs"></div>
+        </div>
+      </div>
+
+      <!-- Panel Kalkulator & Cash Opname -->
+      <div id="simpanel-kalkulator" class="sim-panel">
+        <div class="sim-card">
+          <h3>Kalkulator HPP (Perusahaan Dagang)</h3>
+          <div class="sim-form-grid">
+            <div class="sim-field"><label>Persediaan Awal (Rp)</label><input id="calc-hpp-awal" type="number" value="5000000" /></div>
+            <div class="sim-field"><label>Pembelian Bersih (Rp)</label><input id="calc-hpp-beli" type="number" value="12000000" /></div>
+            <div class="sim-field"><label>Persediaan Akhir (Rp)</label><input id="calc-hpp-akhir" type="number" value="3500000" /></div>
+          </div>
+          <div class="sim-note" id="calc-hpp-out"></div>
+        </div>
+
+        <div class="sim-card">
+          <h3>Kalkulator Penyusutan (Garis Lurus)</h3>
+          <div class="sim-form-grid">
+            <div class="sim-field"><label>Harga Perolehan (Rp)</label><input id="calc-dep-cost" type="number" value="12000000" /></div>
+            <div class="sim-field"><label>Nilai Sisa / Residu (Rp)</label><input id="calc-dep-salvage" type="number" value="2000000" /></div>
+            <div class="sim-field"><label>Umur Ekonomis (Tahun)</label><input id="calc-dep-life" type="number" min="1" value="5" /></div>
+          </div>
+          <div class="sim-note" id="calc-dep-out"></div>
+        </div>
+
+        <div class="sim-card">
+          <h3>Cash Opname (Cek Fisik Kas)</h3>
+          <div class="sim-form-grid">
+            <div class="sim-field"><label>Uang Fisik di Laci (Rp)</label><input id="calc-co-fisik" type="number" value="0" /></div>
+          </div>
+          <div class="sim-note" id="calc-co-out"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 4. LATIHAN INTERAKTIF ==================== -->
     <section id="view-latihan" class="view">
       <div class="page-head">
@@ -238,7 +510,6 @@
         <p>Uji pemahamanmu dengan koreksi otomatis dan penjelasan di setiap jawaban.</p>
       </div>
 
-      <!-- Tantangan Harian -->
       <div id="daily-challenge-card" class="challenge-card">
         <div class="challenge-head">
           <span class="daily-tag">Tantangan Harian</span>
@@ -249,7 +520,6 @@
         <div id="daily-feedback" class="quiz-feedback" hidden></div>
       </div>
 
-      <!-- Kuis Utama -->
       <div class="quiz-card">
         <div class="quiz-top">
           <div>
@@ -336,6 +606,10 @@
       <span class="bnav-icon">📚</span>
       <span class="bnav-label">Materi</span>
     </button>
+    <button class="bnav-item" data-nav="simulasi" type="button">
+      <span class="bnav-icon">🏢</span>
+      <span class="bnav-label">Simulasi</span>
+    </button>
     <button class="bnav-item" data-nav="latihan" type="button">
       <span class="bnav-icon">🎯</span>
       <span class="bnav-label">Latihan</span>
@@ -345,9 +619,11 @@
       <span class="bnav-label">Progres</span>
     </button>
   </nav>
+
   <script src="script.js"></script>
   <script src="guru-ai.js"></script>
-    <script>
+  <script src="simulasi-kantor.js"></script>
+  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch((err) => {
