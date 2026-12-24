@@ -1,11 +1,13 @@
 (function () {
   const AI_CONFIG = {
-    endpoint: '/.netlify/functions/chat',
+      const isNetlify = window.location.hostname.includes('netlify.app');
+  const AI_CONFIG = {
+    endpoint: isNetlify ? '/.netlify/functions/chat' : '/api/chat',
     chatStorageKey: 'akuntansi_ai_chat_history',
     dataStorageKey: 'akuntansi_ai_v2_data',
     maxHistorySent: 8
   };
-
+  
   const messagesEl = document.getElementById('ai-messages');
   const formEl = document.getElementById('ai-chat-form');
   const inputEl = document.getElementById('ai-input');
