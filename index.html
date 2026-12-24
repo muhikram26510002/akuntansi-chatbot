@@ -154,6 +154,7 @@
         <button class="nav-link" data-nav="chat">Chat S3RVOX AI</button>
         <button class="nav-link" data-nav="materi">Materi</button>
         <button class="nav-link" data-nav="simulasi">Simulasi Kantor</button>
+        <button class="nav-link" data-nav="learning">UAS Center</button>
         <button class="nav-link" data-nav="latihan">Latihan</button>
         <button class="nav-link" data-nav="progres">Progres Belajar</button>
       </nav>
@@ -590,6 +591,31 @@
         <div id="quiz-history-list" class="history-list"></div>
       </div>
     </section>
+        <!-- ==================== 6. S3RVOX LEARNING CENTER (UAS) ==================== -->
+    <section id="view-learning" class="view">
+      <div class="page-head">
+        <h2>S3RVOX LEARNING CENTER</h2>
+        <p>Perpustakaan Materi &amp; Persiapan UAS Akuntansi Pengantar — Fokus utama: <strong>Metode Fisik/Periodik</strong> (PD Nusantara Niaga).</p>
+      </div>
+      <div class="sim-subtabs">
+        <button class="sim-subtab active" data-lctab="buku" type="button">Buku Materi</button>
+        <button class="sim-subtab" data-lctab="bank" type="button">Bank Soal &amp; UAS</button>
+        <button class="sim-subtab" data-lctab="progres" type="button">Progres UAS</button>
+      </div>
+      <div id="lcpanel-buku" class="lc-panel active">
+        <div id="lc-books-container"></div>
+      </div>
+      <div id="lcpanel-bank" class="lc-panel">
+        <div class="sim-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div><strong>Timer Simulasi UAS:</strong> <span id="lc-timer-display">30:00</span></div>
+          <button id="lc-start-timer" class="btn btn-primary btn-sm" type="button">Mulai Timer</button>
+        </div>
+        <div id="lc-bank-container"></div>
+      </div>
+      <div id="lcpanel-progres" class="lc-panel">
+        <div id="lc-stats-container"></div>
+      </div>
+    </section>
   </main>
 
   <!-- BOTTOM NAVIGATION (ANDROID) -->
@@ -610,6 +636,10 @@
       <span class="bnav-icon">🏢</span>
       <span class="bnav-label">Simulasi</span>
     </button>
+        <button class="bnav-item" data-nav="learning" type="button">
+      <span class="bnav-icon">🎓</span>
+      <span class="bnav-label">UAS</span>
+    </button>
     <button class="bnav-item" data-nav="latihan" type="button">
       <span class="bnav-icon">🎯</span>
       <span class="bnav-label">Latihan</span>
@@ -619,10 +649,10 @@
       <span class="bnav-label">Progres</span>
     </button>
   </nav>
-
   <script src="script.js"></script>
   <script src="guru-ai.js"></script>
   <script src="simulasi-kantor.js"></script>
+  <script src="learning-center.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
