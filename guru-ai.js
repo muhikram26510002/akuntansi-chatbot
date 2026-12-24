@@ -1,11 +1,9 @@
 (function () {
   const AI_CONFIG = {
-    // Otomatis mengarah ke backend Netlify Functions (netlify/functions/chat.js)
     endpoint: '/.netlify/functions/chat',
     chatStorageKey: 'akuntansi_ai_chat_history',
-    // Ganti sesuai nama key localStorage utama di script.js kamu
     dataStorageKey: 'akuntansi_ai_v2_data',
-    maxHistorySent: 10
+    maxHistorySent: 8
   };
 
   const messagesEl = document.getElementById('ai-messages');
@@ -20,18 +18,23 @@
 
   let isBusy = false;
   let chatHistory = [];
+
   try {
     const saved = JSON.parse(localStorage.getItem(AI_CONFIG.chatStorageKey) || '[]');
     if (Array.isArray(saved)) chatHistory = saved;
-  } catch (e) {
+  } catch {
     chatHistory = [];
+  }
+
+  function nowTime() {
+    return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   }
 
   function saveHistory() {
     try {
       localStorage.setItem(AI_CONFIG.chatStorageKey, JSON.stringify(chatHistory.slice(-40)));
-    } catch (e) {
-      // Abaikan jika penyimpanan penuh
+    } catch {
+      // Abaikan jika storage penuh
     }
   }
 
@@ -39,71 +42,115 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  function appendBubble(sender, text) {
-    const div = document.createElement('div');
-    div.className = `ai-bubble ${sender}`;
-    div.textContent = text;
-    messagesEl.appendChild(div);
+  function formatMessage(text) {
+    const escaped = String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    const inline = (str) =>
+      str
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    const lines = escaped.split('\n');
+    let html = '';
+    let inList = false;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line === '---') {
+        if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+        continue;
+      }
+
+      const heading = line.match(/^#{1,3}\s+(.+)$/);
+      const bullet = line.match(/^[\*\-•]\s+(.+)$/);
+
+      if (heading) {
+        if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+        html += `<h4>${inline(heading[1])}</h4>`;
+      } else if (bullet) {
+        if (!inList) {
+          html += '<ul>';
+          inList = true;
+        }
+        html += `<li>${inline(bullet[1])}</li>`;
+      } else {
+        if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+        html += `<p>${inline(line)}</p>`;
+      }
+    }
+
+    if (inList) html += '</ul>';
+    return html || `<p>${escaped}</p>`;
+  }
+
+  function appendMessage(sender, text, timeStr, isTyping = false) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${sender}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-bubble';
+
+    if (isTyping) {
+      bubble.innerHTML = '<div class="typing-dots" aria-label="Mengetik"><span></span><span></span><span></span></div>';
+    } else if (sender === 'bot') {
+      bubble.innerHTML = formatMessage(text);
+    } else {
+      bubble.textContent = text;
+    }
+
+    const time = document.createElement('span');
+    time.className = 'msg-time';
+    time.textContent = timeStr || nowTime();
+
+    row.appendChild(bubble);
+    row.appendChild(time);
+    messagesEl.appendChild(row);
     scrollToBottom();
-    return div;
+    return { row, bubble, time };
   }
 
   function renderHistory() {
     messagesEl.innerHTML = '';
     if (chatHistory.length === 0) {
-      appendBubble(
+      appendMessage(
         'bot',
-        'Halo! Mau bahas soal Pengantar Akuntansi atau cek catatan transaksi Rini Bakehouse?'
+        'Halo! Saya **Guru AI**. Mau belajar Pengantar Akuntansi dari nol, bahas jurnal umum, atau latihan soal hari ini?',
+        nowTime()
       );
       return;
     }
     chatHistory.forEach((item) => {
-      appendBubble(item.role === 'user' ? 'user' : 'bot', item.text);
+      appendMessage(item.role === 'user' ? 'user' : 'bot', item.text, item.time || '');
     });
   }
 
   function getAccountingContext() {
     try {
       const raw = localStorage.getItem(AI_CONFIG.dataStorageKey);
-      if (!raw) {
-        return 'Belum ada data transaksi terbaca (pastikan dataStorageKey cocok dengan script.js).';
-      }
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return JSON.stringify(parsed.slice(-15)).slice(0, 3500);
-      }
-      if (parsed && typeof parsed === 'object') {
-        const list = parsed.journals || parsed.jurnal || parsed.entries || parsed.transaksi;
-        if (Array.isArray(list)) {
-          return JSON.stringify({
-            usaha: parsed.businessName || parsed.namaUsaha || 'Rini Bakehouse',
-            jumlahTransaksi: list.length,
-            transaksiTerakhir: list.slice(-15)
-          }).slice(0, 3500);
-        }
-        return JSON.stringify(parsed).slice(0, 3500);
-      }
-      return String(raw).slice(0, 1500);
-    } catch (e) {
+      if (!raw) return 'Belum ada data transaksi lokal yang tersimpan.';
+      return String(raw).slice(0, 2500);
+    } catch {
       return 'Data transaksi tidak dapat dibaca.';
     }
-  }
-
-  function offlineFallback(question) {
-    const q = question.toLowerCase();
-    if (q.includes('debit') || q.includes('kredit')) {
-      return 'Pengingat cepat (mode offline):\n• Aset, Beban, Prive: bertambah di Debit (+), berkurang di Kredit (-).\n• Liabilitas, Modal, Pendapatan: bertambah di Kredit (+), berkurang di Debit (-).';
-    }
-    return 'Koneksi internet terputus, jadi Guru AI online belum bisa menjawab. Fitur jurnal, siklus, dan laporan lokal tetap berjalan normal.';
   }
 
   function setBusy(busy, label) {
     isBusy = busy;
     inputEl.disabled = busy;
     sendBtn.disabled = busy;
-    quickPromptBtns.forEach((btn) => {
-      btn.disabled = busy;
-    });
+    quickPromptBtns.forEach((btn) => { btn.disabled = busy; });
     if (statusEl && label) statusEl.textContent = label;
   }
 
@@ -111,32 +158,19 @@
     const cleanText = String(text || '').trim();
     if (isBusy || !cleanText) return;
 
-    appendBubble('user', cleanText);
+    const userTime = nowTime();
+    appendMessage('user', cleanText, userTime);
     inputEl.value = '';
-    setBusy(true, 'Menjawab...');
-
-    if (window.location.protocol === 'file:') {
-      const tip = cleanText.toLowerCase().includes('debit') || cleanText.toLowerCase().includes('kredit')
-        ? `\n\n${offlineFallback(cleanText)}`
-        : '';
-      appendBubble(
-        'bot',
-        `Sedang dibuka lewat file lokal/TrebEdit. Fitur chat online Guru AI baru aktif saat aplikasi dibuka lewat link Netlify kamu.${tip}`
-      );
-      setBusy(false, 'Preview lokal');
-      return;
-    }
+    setBusy(true, 'Mengetik...');
 
     if (!navigator.onLine) {
-      const reply = offlineFallback(cleanText);
-      appendBubble('bot', reply);
-      chatHistory.push({ role: 'user', text: cleanText }, { role: 'model', text: reply });
-      saveHistory();
-      setBusy(false, 'Mode offline');
+      const offlineMsg = 'Koneksi internet terputus. Pastikan internet aktif lalu coba kirim pesan lagi.';
+      appendMessage('bot', offlineMsg, nowTime());
+      setBusy(false, 'Offline');
       return;
     }
 
-    const loadingBubble = appendBubble('bot', 'Sedang berpikir...');
+    const typing = appendMessage('bot', '', nowTime(), true);
 
     try {
       const res = await fetch(AI_CONFIG.endpoint, {
@@ -154,16 +188,25 @@
         throw new Error((data && data.error) || `HTTP ${res.status}`);
       }
 
-      const reply = (data && data.reply) || 'Maaf, belum ada balasan dari server AI.';
-      loadingBubble.textContent = reply;
+      const reply = (data && data.reply) || 'Belum ada jawaban dari Guru AI.';
+      const botTime = nowTime();
+      typing.bubble.innerHTML = formatMessage(reply);
+      typing.time.textContent = botTime;
       scrollToBottom();
-      chatHistory.push({ role: 'user', text: cleanText }, { role: 'model', text: reply });
+
+      chatHistory.push(
+        { role: 'user', text: cleanText, time: userTime },
+        { role: 'model', text: reply, time: botTime }
+      );
       saveHistory();
-      setBusy(false, 'Siap bantu belajar & cek transaksi');
+      setBusy(false, 'Online • Siap membantu');
     } catch (err) {
-      loadingBubble.textContent = `Gagal terhubung ke Guru AI (${err.message}). Pastikan dibuka lewat link Netlify dan variabel GEMINI_API_KEY serta GEMINI_MODEL sudah diatur lalu di-redeploy.`;
+      typing.bubble.innerHTML = formatMessage(
+        `Maaf, gagal terhubung ke Guru AI (${err.message}). Coba kirim ulang sebentar lagi.`
+      );
+      typing.time.textContent = nowTime();
       scrollToBottom();
-      setBusy(false, 'Gagal terhubung');
+      setBusy(false, 'Koneksi terganggu');
     }
   }
 
@@ -182,9 +225,15 @@
       chatHistory = [];
       saveHistory();
       renderHistory();
-      if (statusEl) statusEl.textContent = 'Riwayat dibersihkan';
+      if (statusEl) statusEl.textContent = 'Online • Siap membantu';
     });
   }
+
+  // Izinkan modul Materi mengirim pertanyaan langsung ke Guru AI
+  window.askGuruAI = function (promptText) {
+    if (window.navigateToView) window.navigateToView('chat');
+    setTimeout(() => sendMessage(promptText), 150);
+  };
 
   renderHistory();
 })();
