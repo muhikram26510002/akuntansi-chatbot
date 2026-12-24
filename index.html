@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Akuntansi AI — Belajar Akuntansi Bersama Guru AI</title>
+  <title>Akuntansi AI — Belajar Akuntansi Bersama C3RVOX AI STIE </title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
   <!-- TOP HEADER -->
@@ -23,7 +28,7 @@
 
       <nav class="desktop-nav" aria-label="Navigasi Utama">
         <button class="nav-link active" data-nav="beranda">Beranda</button>
-        <button class="nav-link" data-nav="chat">Chat Guru AI</button>
+        <button class="nav-link" data-nav="chat">Chat C3RVOX AI </button>
         <button class="nav-link" data-nav="materi">Materi</button>
         <button class="nav-link" data-nav="latihan">Latihan</button>
         <button class="nav-link" data-nav="progres">Progres Belajar</button>
@@ -318,7 +323,7 @@
     </button>
     <button class="bnav-item" data-nav="chat" type="button">
       <span class="bnav-icon">💬</span>
-      <span class="bnav-label">Guru AI</span>
+      <span class="bnav-label">C3RVOX AI</span>
     </button>
     <button class="bnav-item" data-nav="materi" type="button">
       <span class="bnav-icon">📚</span>
@@ -333,8 +338,16 @@
       <span class="bnav-label">Progres</span>
     </button>
   </nav>
-
   <script src="script.js"></script>
   <script src="guru-ai.js"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.log('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
