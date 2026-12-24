@@ -78,10 +78,8 @@ ${contextText}`
 
     const data = await apiRes.json().catch(() => ({}));
     if (!apiRes.ok) {
-      return jsonResponse(
-        { error: `Permintaan ke API AI gagal (HTTP ${apiRes.status}).` },
-        apiRes.status
-      );
+      const apiMsg = data?.error?.message || `HTTP ${apiRes.status}`;
+      return jsonResponse({ error: `API Gemini gagal: ${apiMsg}` }, apiRes.status);
     }
 
     const reply =
@@ -89,8 +87,11 @@ ${contextText}`
       'Belum ada jawaban yang dihasilkan. Coba ulangi pertanyaanmu.';
 
     return jsonResponse({ reply }, 200);
-  } catch {
-    return jsonResponse({ error: 'Gagal menghubungi layanan API AI.' }, 502);
+  } catch (err) {
+    return jsonResponse(
+      { error: `Gagal menghubungi layanan API AI: ${err.message || err}` },
+      502
+    );
   }
 };
 
