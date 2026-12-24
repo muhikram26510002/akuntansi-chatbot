@@ -3,8 +3,10 @@
   const AI_CONFIG = {
     endpoint: isNetlify ? '/.netlify/functions/chat' : '/api/chat',
     chatStorageKey: 'akuntansi_ai_chat_history',
-    dataStorageKey: 'akuntansi_ai_v2_data',
-    maxHistorySent: 8
+    progressKey: 'akuntansi_ai_progress_v1',
+    uasProgressKey: 's3rvox_uas_progress_v2',
+    simStorageKey: 's3rvox_simulasi_celebes_v1',
+    maxHistorySent: 6
   };
 
   const messagesEl = document.getElementById('ai-messages');
@@ -18,7 +20,9 @@
   if (!messagesEl || !formEl || !inputEl || !sendBtn) return;
 
   let isBusy = false;
+  let activeMode = 'tutor';
   let chatHistory = [];
+  const modeBtns = document.querySelectorAll('.ai-mode-btn');
 
   try {
     const saved = JSON.parse(localStorage.getItem(AI_CONFIG.chatStorageKey) || '[]');
@@ -139,11 +143,22 @@
 
   function getAccountingContext() {
     try {
-      const raw = localStorage.getItem(AI_CONFIG.dataStorageKey);
-      if (!raw) return 'Belum ada data transaksi lokal yang tersimpan.';
-      return String(raw).slice(0, 2500);
+      const parts = [];
+      const prog = JSON.parse(localStorage.getItem(AI_CONFIG.progressKey) || '{}');
+      if (Array.isArray(prog.completedMateri)) {
+        parts.push(`Materi dasar selesai: ${prog.completedMateri.length}`);
+      }
+      const uas = JSON.parse(localStorage.getItem(AI_CONFIG.uasProgressKey) || '{}');
+      if (Array.isArray(uas.doneChapters)) {
+        parts.push(`Bab UAS selesai: ${uas.doneChapters.length}, Skor terbaik UAS: ${uas.bestScore || 0}%`);
+      }
+      const sim = JSON.parse(localStorage.getItem(AI_CONFIG.simStorageKey) || '[]');
+      if (Array.isArray(sim) && sim.length > 0) {
+        parts.push(`Transaksi simulasi CV Celebes: ${sim.length} entri (terakhir: ${sim[sim.length - 1].desc || '-'})`);
+      }
+      return parts.length ? parts.join(' | ').slice(0, 1800) : 'Belum ada progres atau transaksi lokal.';
     } catch {
-      return 'Data transaksi tidak dapat dibaca.';
+      return 'Konteks belajar tidak dapat dibaca.';
     }
   }
 
@@ -179,7 +194,8 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: cleanText,
-          history: chatHistory.slice(-AI_CONFIG.maxHistorySent),
+          mode: activeMode,
+          history: chatHistory.slice(-AI_CONFIG.maxHistorySent).map((h) => ({ role: h.role, text: h.text })),
           context: getAccountingContext()
         })
       });
@@ -220,6 +236,17 @@
     btn.addEventListener('click', () => sendMessage(btn.dataset.prompt));
   });
 
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      modeBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeMode = btn.dataset.aiMode || 'tutor';
+      if (statusEl && !isBusy) {
+        statusEl.textContent = `Online • Mode ${btn.textContent.trim()}`;
+      }
+    });
+  });
+
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
       if (isBusy) return;
@@ -231,7 +258,11 @@
   }
 
   // Izinkan modul Materi mengirim pertanyaan langsung ke Guru AI
-  window.askGuruAI = function (promptText) {
+  window.askGuruAI = function (promptText, mode) {
+    if (mode) {
+      activeMode = mode;
+      modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.aiMode === mode));
+    }
     if (window.navigateToView) window.navigateToView('chat');
     setTimeout(() => sendMessage(promptText), 150);
   };

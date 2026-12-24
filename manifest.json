@@ -1,12 +1,14 @@
 {
-  "name": "Akuntansi AI - STIE Makassar",
-  "short_name": "Akuntansi AI",
-  "description": "Platform belajar akuntansi berbasis AI dengan Guru AI, materi, dan latihan interaktif.",
+  "name": "S3RVOX AI STIE — Platform Akuntansi",
+  "short_name": "S3RVOX AI",
+  "description": "Platform pembelajaran, latihan, UAS, simulasi akuntansi, dan AI Tutor untuk mahasiswa STIE Makassar.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
+  "background_color": "#0b1633",
   "theme_color": "#4f46e5",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
+  "lang": "id",
   "icons": [
     {
       "src": "/icon-192.png",

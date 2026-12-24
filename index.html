@@ -2,8 +2,8 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Akuntansi AI — Belajar Akuntansi Bersama S3RVOX AI STIE MAKASSAR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3RVOX AI STIE — Platform Pembelajaran Akuntansi V2.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,121 +21,6 @@
   <meta property="og:url" content="https://akuntansi-chatbot.vercel.app/" />
   <meta property="og:type" content="website" />
 
-  <!-- Gaya tambahan khusus Modul Simulasi Perkantoran (ringan & otomatis ikut tema gelap/terang) -->
-  <style>
-    .sim-subtabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 16px;
-      scrollbar-width: none;
-    }
-    .sim-subtabs::-webkit-scrollbar { display: none; }
-    .sim-subtab {
-      flex: 0 0 auto;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: transparent;
-      color: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .sim-subtab.active {
-      background: #4f46e5;
-      color: #fff;
-      border-color: #4f46e5;
-    }
-    .sim-panel { display: none; }
-    .sim-panel.active { display: block; }
-    .sim-card {
-      background: var(--card-bg, rgba(255,255,255,0.9));
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    [data-theme="dark"] .sim-card {
-      background: rgba(30, 41, 59, 0.75);
-      border-color: rgba(148, 163, 184, 0.18);
-    }
-    .sim-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    @media (min-width: 768px) {
-      .sim-kpi-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .sim-kpi {
-      background: var(--card-bg, rgba(255,255,255,0.9));
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    [data-theme="dark"] .sim-kpi {
-      background: rgba(30, 41, 59, 0.75);
-    }
-    .sim-kpi span { display: block; font-size: 0.75rem; opacity: 0.75; margin-bottom: 4px; }
-    .sim-kpi strong { font-size: 1rem; font-weight: 700; color: #4f46e5; }
-    [data-theme="dark"] .sim-kpi strong { color: #a5b4fc; }
-    .sim-kpi.profit strong { color: #059669; }
-    .sim-kpi.loss strong { color: #dc2626; }
-    .sim-form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .sim-form-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .sim-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
-    .sim-field input, .sim-field select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      background: transparent;
-      color: inherit;
-      font-family: inherit;
-      font-size: 0.9rem;
-      box-sizing: border-box;
-    }
-    .sim-table-wrap { overflow-x: auto; }
-    .sim-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-      min-width: 560px;
-    }
-    .sim-table th, .sim-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      text-align: left;
-    }
-    .sim-table th { font-weight: 700; background: rgba(79, 70, 229, 0.08); }
-    .sim-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .sim-badge-ok {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15); color: #059669; font-size: 0.78rem; font-weight: 700;
-    }
-    .sim-badge-err {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      background: rgba(239, 68, 68, 0.15); color: #dc2626; font-size: 0.78rem; font-weight: 700;
-    }
-    .sim-note {
-      font-size: 0.82rem;
-      line-height: 1.5;
-      padding: 10px 12px;
-      border-left: 3px solid #4f46e5;
-      background: rgba(79, 70, 229, 0.06);
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-  </style>
 </head>
 <body>
   <!-- TOP HEADER -->
@@ -156,7 +41,9 @@
         <button class="nav-link" data-nav="simulasi">Simulasi Kantor</button>
         <button class="nav-link" data-nav="learning">UAS Center</button>
         <button class="nav-link" data-nav="latihan">Latihan</button>
-        <button class="nav-link" data-nav="progres">Progres Belajar</button>
+        <button class="nav-link" data-nav="karier">Karier</button>
+        <button class="nav-link" data-nav="progres">Progres</button>
+        <button class="nav-link" data-nav="akun">Akun &amp; Sertifikat</button>
       </nav>
 
       <div class="topbar-actions">
@@ -283,6 +170,15 @@
           </button>
         </div>
 
+        <div class="ai-mode-bar" role="tablist" aria-label="Mode AI Tutor">
+          <button type="button" class="ai-mode-btn active" data-ai-mode="tutor">Tutor</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="dosen">Dosen</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="koreksi">Koreksi</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="latihan">Latihan</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="ujian">Ujian</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="karier">Karier</button>
+        </div>
+
         <div id="ai-messages" class="chat-messages" aria-live="polite"></div>
 
         <div class="ai-quick-prompts" aria-label="Pertanyaan Cepat">
@@ -349,14 +245,22 @@
     <!-- ==================== 3B. SIMULASI AKUNTANSI PERKANTORAN (BARU) ==================== -->
     <section id="view-simulasi" class="view">
       <div class="page-head">
-        <h2>Simulasi Akuntansi Perkantoran</h2>
-        <p>Studi kasus <strong>CV Celebes Niaga Mandiri (Makassar)</strong> — dari bukti transaksi awal sampai laporan keuangan otomatis.</p>
+        <h2>Professional Accounting Lab</h2>
+        <p id="sim-company-label">Pilih perusahaan simulasi (Jasa, Dagang Periodik, Dagang Perpetual, UMKM) — dari transaksi sampai Neraca Saldo Setelah Penutupan.</p>
+        <div class="sim-field" style="max-width:420px;margin-top:10px;">
+          <select id="sim-company-select" aria-label="Pilih Perusahaan Simulasi"></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-primary btn-sm" id="sim-export-csv">Ekspor Excel (.CSV)</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface);" id="sim-print-pdf">Cetak / Simpan PDF</button>
+        </div>
       </div>
 
       <div class="sim-subtabs" role="tablist" aria-label="Submenu Simulasi">
         <button class="sim-subtab active" data-simtab="dashboard" type="button">Dashboard</button>
         <button class="sim-subtab" data-simtab="input" type="button">Input Transaksi</button>
-        <button class="sim-subtab" data-simtab="jurnal" type="button">Jurnal & Buku Kas</button>
+        <button class="sim-subtab" data-simtab="jurnal" type="button">Jurnal &amp; Buku Kas</button>
+        <button class="sim-subtab" data-simtab="bukubesar" type="button">Buku Besar &amp; Neraca Saldo</button>
         <button class="sim-subtab" data-simtab="laporan" type="button">Laporan Keuangan</button>
         <button class="sim-subtab" data-simtab="kalkulator" type="button">Kalkulator & Cash Opname</button>
       </div>
@@ -408,7 +312,7 @@
               <input id="sim-amount" type="number" min="1" step="1" placeholder="mis. 450000" required />
             </div>
             <div style="grid-column: 1 / -1;">
-              <button class="btn btn-primary btn-sm" type="submit">Simpan ke Jurnal & Laporan</button>
+              <button id="sim-submit-btn" class="btn btn-primary btn-sm" type="submit">Simpan ke Jurnal &amp; Laporan</button>
             </div>
           </form>
         </div>
@@ -456,6 +360,32 @@
         </div>
       </div>
 
+      <!-- Panel Buku Besar & Neraca Saldo -->
+      <div id="simpanel-bukubesar" class="sim-panel">
+        <div class="sim-card">
+          <h3>Buku Besar per Akun</h3>
+          <div class="sim-field" style="max-width:360px;margin-bottom:10px;">
+            <label for="sim-ledger-select">Pilih Akun</label>
+            <select id="sim-ledger-select"></select>
+          </div>
+          <div class="sim-table-wrap">
+            <table class="sim-table">
+              <thead><tr><th>Tgl</th><th>Bukti</th><th>Keterangan</th><th class="sim-num">Debit</th><th class="sim-num">Kredit</th><th class="sim-num">Saldo</th></tr></thead>
+              <tbody id="sim-ledger-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="sim-card">
+          <h3>Neraca Saldo (Trial Balance)</h3>
+          <div class="sim-table-wrap">
+            <table class="sim-table">
+              <thead><tr><th>Kode</th><th>Nama Akun</th><th class="sim-num">Debit (Rp)</th><th class="sim-num">Kredit (Rp)</th></tr></thead>
+              <tbody id="sim-tb-body"></tbody>
+              <tfoot id="sim-tb-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
       <!-- Panel Laporan Keuangan -->
       <div id="simpanel-laporan" class="sim-panel">
         <div class="sim-card">
@@ -469,6 +399,10 @@
         <div class="sim-card">
           <h3>Neraca (Laporan Posisi Keuangan)</h3>
           <div id="sim-report-bs"></div>
+        </div>
+        <div class="sim-card">
+          <h3>Neraca Saldo Setelah Penutupan</h3>
+          <div class="sim-table-wrap"><table class="sim-table"><thead><tr><th>Kode</th><th>Akun Riil</th><th class="sim-num">Debit (Rp)</th><th class="sim-num">Kredit (Rp)</th></tr></thead><tbody id="sim-postclose-body"></tbody></table></div>
         </div>
       </div>
 
@@ -494,6 +428,18 @@
           <div class="sim-note" id="calc-dep-out"></div>
         </div>
 
+        <div class="sim-card">
+          <h3>Kalkulator Rekonsiliasi Bank</h3>
+          <div class="sim-form-grid">
+            <div class="sim-field"><label>Saldo Buku Perusahaan (Rp)</label><input id="calc-rec-buku" type="number" value="15000000" /></div>
+            <div class="sim-field"><label>Bunga / Transfer Masuk Belum Dicatat (Rp)</label><input id="calc-rec-bunga" type="number" value="200000" /></div>
+            <div class="sim-field"><label>Biaya Admin Bank (Rp)</label><input id="calc-rec-admin" type="number" value="25000" /></div>
+            <div class="sim-field"><label>Saldo Rekening Koran Bank (Rp)</label><input id="calc-rec-bank" type="number" value="15175000" /></div>
+            <div class="sim-field"><label>Setoran Dalam Perjalanan (Rp)</label><input id="calc-rec-dit" type="number" value="0" /></div>
+            <div class="sim-field"><label>Cek Masih Beredar (Rp)</label><input id="calc-rec-oc" type="number" value="0" /></div>
+          </div>
+          <div class="sim-note" id="calc-rec-out"></div>
+        </div>
         <div class="sim-card">
           <h3>Cash Opname (Cek Fisik Kas)</h3>
           <div class="sim-form-grid">
@@ -560,6 +506,7 @@
         <p>Pantau pencapaian modul, skor latihan, dan riwayat belajarmu yang tersimpan di perangkat.</p>
       </div>
 
+      <div id="analytics-v2-container"></div>
       <div class="stats-grid">
         <div class="stat-card">
           <span class="stat-label">Modul Selesai</span>
@@ -595,7 +542,7 @@
     <section id="view-learning" class="view">
       <div class="page-head">
         <h2>S3RVOX LEARNING CENTER</h2>
-        <p>Perpustakaan Materi &amp; Persiapan UAS Akuntansi Pengantar — Fokus utama: <strong>Metode Fisik/Periodik</strong> (PD Nusantara Niaga).</p>
+        <p>Perpustakaan 7 Mata Kuliah Lengkap (35 Bab) &amp; Persiapan UAS Terintegrasi — Pengantar, Jasa, Dagang, Periodik, Perpetual, Keuangan &amp; Lanjutan, hingga Perkantoran.</p>
       </div>
       <div class="sim-subtabs">
         <button class="sim-subtab active" data-lctab="buku" type="button">Buku Materi</button>
@@ -614,6 +561,66 @@
       </div>
       <div id="lcpanel-progres" class="lc-panel">
         <div id="lc-stats-container"></div>
+      </div>
+    </section>
+    <!-- ==================== 7. CAREER TRAINING ==================== -->
+    <section id="view-karier" class="view">
+      <div class="page-head">
+        <h2>Pelatihan Kesiapan Kerja (Career Training)</h2>
+        <p>Latihan praktik administrasi keuangan nyata di perusahaan Indonesia: kas kecil, rekonsiliasi bank, faktur, Excel, arsip, dan pajak dasar.</p>
+      </div>
+      <div id="career-summary" class="sim-card"></div>
+      <div id="career-tasks-container"></div>
+    </section>
+
+    <!-- ==================== 8. STUDENT ACCOUNT & CERTIFICATE CENTER ==================== -->
+    <section id="view-akun" class="view">
+      <div class="page-head">
+        <h2>Akun Mahasiswa, Backup &amp; Sertifikat</h2>
+        <p>Kelola profil belajar, ekspor/impor backup progres, dan terbitkan sertifikat internal penyelesaian pelatihan.</p>
+      </div>
+      <div class="sim-card">
+        <h3>Profil Mahasiswa (Lokal Perangkat)</h3>
+        <form id="akun-form" class="sim-form-grid">
+          <div class="sim-field"><label for="akun-nama">Nama Lengkap</label><input id="akun-nama" type="text" required /></div>
+          <div class="sim-field"><label for="akun-nim">NIM</label><input id="akun-nim" type="text" /></div>
+          <div class="sim-field"><label for="akun-kampus">Institusi / Kampus</label><input id="akun-kampus" type="text" /></div>
+          <div class="sim-field"><label for="akun-target">Target Belajar</label><input id="akun-target" type="text" /></div>
+          <div style="grid-column:1 / -1;">
+            <button class="btn btn-primary btn-sm" type="submit">Simpan Profil</button>
+          </div>
+        </form>
+        <div class="sim-note">Penyimpanan saat ini berjalan aman di perangkat Anda (offline-ready). Sinkronisasi cloud lintas perangkat dapat dihubungkan ke Supabase saat kredensial database siap.</div>
+      </div>
+
+      <div class="sim-card">
+        <h3>Backup &amp; Pemulihan Data</h3>
+        <p style="font-size:.85rem;opacity:.85;margin-top:0;">Simpan seluruh progres materi, UAS, simulasi, karier, dan riwayat chat ke file JSON agar tidak pernah hilang saat ganti HP.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-backup-json">Unduh Backup (.JSON)</button>
+          <label class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface-soft);cursor:pointer;">
+            Pulihkan Backup
+            <input id="input-restore-json" type="file" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <h3>Certificate Center (Sertifikat Internal)</h3>
+        <p style="font-size:.85rem;opacity:.85;margin-top:0;">Syarat: skor Simulasi UAS minimal <strong>70%</strong> atau lulus minimal <strong>4 dari 6</strong> tugas praktik Karier.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-issue-cert">Terbitkan Sertifikat Internal</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface-soft);" id="btn-print-cert">Cetak / Simpan PDF</button>
+        </div>
+        <div id="cert-list"></div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
+          <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:6px;">Verifikasi Kode Sertifikat</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="verify-cert-input" type="text" placeholder="mis. SX-2026-AB12" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);" />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-verify-cert">Cek Kode</button>
+          </div>
+          <div id="verify-cert-out" style="margin-top:8px;font-size:.84rem;"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -644,15 +651,27 @@
       <span class="bnav-icon">🎯</span>
       <span class="bnav-label">Latihan</span>
     </button>
+    <button class="bnav-item" data-nav="karier" type="button">
+      <span class="bnav-icon">💼</span>
+      <span class="bnav-label">Karier</span>
+    </button>
     <button class="bnav-item" data-nav="progres" type="button">
       <span class="bnav-icon">📈</span>
       <span class="bnav-label">Progres</span>
     </button>
+    <button class="bnav-item" data-nav="akun" type="button">
+      <span class="bnav-icon">🎓</span>
+      <span class="bnav-label">Akun</span>
+    </button>
   </nav>
   <script src="script.js"></script>
   <script src="guru-ai.js"></script>
+  <script src="accounting-engine.js"></script>
   <script src="simulasi-kantor.js"></script>
+  <script src="curriculum-data.js"></script>
+  <script src="question-bank-data.js"></script>
   <script src="learning-center.js"></script>
+  <script src="v2-modules.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
