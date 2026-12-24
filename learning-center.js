@@ -176,38 +176,201 @@
   let prog = loadProg();
   let timerId = null;
   let timeLeft = 1800; // 30 menit Simulasi UAS
-  let activeQuestions = [...QUESTION_BANK];
+  const getQuestionBank = () => (Array.isArray(window.S3RVOX_QUESTION_BANK) && window.S3RVOX_QUESTION_BANK.length ? window.S3RVOX_QUESTION_BANK : QUESTION_BANK);
+  let activeQuestions = [...getQuestionBank()];
   let userAnswers = {};
+  let examSubmitted = false;
+  let bankCourseFilter = 'ALL';
+  let bankLevelFilter = 'ALL';
+  let bankTypeFilter = 'ALL';
+  let bankMode = 'uas'; // 'latihan' (feedback langsung) | 'uas' (kunci disembunyikan sampai selesai)
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function finishExam(autoTriggered = false) {
+    if (examSubmitted) return;
+    examSubmitted = true;
+    clearInterval(timerId);
+    let benar = 0;
+    activeQuestions.forEach((q) => {
+      const fb = document.getElementById('fb-' + q.id);
+      const isOk = userAnswers[q.id] === q.answer;
+      if (isOk) benar++;
+      if (fb) {
+        fb.style.display = 'block';
+        const statusLabel = userAnswers[q.id] === undefined
+          ? '<strong style="color:#d97706;">TIDAK DIJAWAB.</strong>'
+          : isOk
+            ? '<strong style="color:#059669;">BENAR!</strong>'
+            : '<strong style="color:#dc2626;">BELUM TEPAT.</strong>';
+        fb.innerHTML = `${statusLabel} Kunci: <strong>${String.fromCharCode(65 + q.answer)}</strong>.<br/>${q.explain}`;
+      }
+    });
+    const skor = Math.round((benar / activeQuestions.length) * 100);
+    const weak = Array.from(new Set(
+      activeQuestions
+        .filter((q) => userAnswers[q.id] !== q.answer && q.chapterId)
+        .map((q) => q.chapterId)
+    ));
+    prog.attempts = (prog.attempts || 0) + 1;
+    if (skor > (prog.bestScore || 0)) prog.bestScore = skor;
+    prog.weakChapters = weak;
+    prog.history = Array.isArray(prog.history) ? prog.history : [];
+    prog.history.unshift({
+      date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+      score: skor,
+      correct: benar,
+      total: activeQuestions.length,
+      course: bankCourseFilter
+    });
+    prog.history = prog.history.slice(0, 20);
+    saveProg(prog);
+    renderStats();
+    const res = document.getElementById('lc-exam-result');
+    if (res) {
+      res.style.display = 'block';
+      res.innerHTML = `<h3>Hasil Simulasi UAS: ${skor}% ${autoTriggered ? '(Waktu Habis)' : ''}</h3><p>Benar: <strong>${benar}</strong> dari <strong>${activeQuestions.length}</strong> soal. ${skor >= 80 ? 'Sangat siap untuk UAS!' : 'Pelajari ulang materi terkait dan coba simulasi kembali.'}</p>`;
+      res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  const escLc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const getCatalog = () => (Array.isArray(window.S3RVOX_CURRICULUM) && window.S3RVOX_CURRICULUM.length > 0 ? window.S3RVOX_CURRICULUM : BOOKS);
+  let activeCourseFilter = 'ALL';
+  let lcSearchQuery = '';
+
+  function renderChapterRich(c, done) {
+    const isRich = Boolean(c.concept && c.theory);
+    if (!isRich) {
+      return `
+        <details style="border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:10px;margin-bottom:8px;">
+          <summary style="font-weight:600;cursor:pointer;">${done ? '✅ ' : ''}${escLc(c.title)}</summary>
+          <div style="font-size:.85rem;line-height:1.55;margin-top:8px;">
+            <p><strong>Tujuan:</strong> ${escLc(c.goal)}</p>
+            <p>${escLc(c.body)}</p>
+            <div class="sim-note"><strong>Contoh:</strong><br/>${escLc(c.example)}</div>
+            <p style="margin-top:8px;"><strong>Ringkasan:</strong> ${escLc(c.summary)}</p>
+            <button type="button" class="btn btn-primary btn-sm" data-mark-ch="${escLc(c.id)}">
+              ${done ? 'Sudah Dipelajari ✓' : 'Tandai Selesai'}
+            </button>
+          </div>
+        </details>`;
+    }
+
+    const termsHtml = (c.terms || []).length
+      ? `<p style="margin:8px 0 4px;"><strong>Definisi Istilah:</strong></p><ul style="margin:0 0 8px;padding-left:18px;">${c.terms.map((t) => `<li>${escLc(t)}</li>`).join('')}</ul>`
+      : '';
+    const formulasHtml = (c.formulas || []).length
+      ? `<div class="sim-note" style="margin:8px 0;"><strong>Rumus Penting:</strong><br/>${c.formulas.map((f) => `• <code>${escLc(f)}</code>`).join('<br/>')}</div>`
+      : '';
+    const stepsHtml = (c.solutionSteps || []).length
+      ? `<p style="margin:8px 0 4px;"><strong>Penyelesaian Bertahap:</strong></p><ul style="margin:0 0 8px;padding-left:18px;list-style:none;">${c.solutionSteps.map((st) => `<li>${escLc(st)}</li>`).join('')}</ul>`
+      : '';
+    const mistakesHtml = (c.commonMistakes || []).length
+      ? `<p style="margin:8px 0 4px;"><strong>Kesalahan yang Sering Terjadi:</strong></p><ul style="margin:0 0 8px;padding-left:18px;">${c.commonMistakes.map((m) => `<li>${escLc(m)}</li>`).join('')}</ul>`
+      : '';
+
+    return `
+      <details style="border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--surface-soft);">
+        <summary style="font-weight:600;cursor:pointer;font-size:.9rem;">${done ? '✅ ' : ''}${escLc(c.title)} <span style="opacity:.6;font-size:.75rem;">(${escLc(c.id)})</span></summary>
+        <div style="font-size:.86rem;line-height:1.6;margin-top:10px;">
+          <p style="margin:0 0 6px;opacity:.85;"><em>${escLc(c.course)}</em> — ${escLc(c.description)}</p>
+          <p><strong>Tujuan Pembelajaran:</strong> ${escLc(c.goal)}</p>
+          <p><strong>Konsep Inti:</strong> ${escLc(c.concept)}</p>
+          <p><strong>Teori Lengkap:</strong> ${escLc(c.theory)}</p>
+          ${termsHtml}
+          ${formulasHtml}
+          <div class="sim-note" style="margin:8px 0;"><strong>Contoh Kasus:</strong><br/>${escLc(c.caseExample)}</div>
+          ${stepsHtml}
+          ${mistakesHtml}
+          <div style="border:1px dashed rgba(79,70,229,.45);border-radius:10px;padding:10px;margin:10px 0;">
+            <p style="margin:0 0 6px;"><strong>Latihan Bab:</strong> ${escLc(c.exercise)}</p>
+            <details style="margin-top:6px;">
+              <summary style="cursor:pointer;font-weight:600;color:var(--blue);font-size:.83rem;">Lihat Kunci Jawaban &amp; Pembahasan</summary>
+              <p style="margin:6px 0 4px;"><strong>Kunci Jawaban:</strong> ${escLc(c.answerKey)}</p>
+              <p style="margin:0;"><strong>Pembahasan:</strong> ${escLc(c.explanation)}</p>
+            </details>
+          </div>
+          <p><strong>Rangkuman:</strong> ${escLc(c.summary)}</p>
+          <p><strong>Evaluasi Pemahaman:</strong> ${escLc(c.checkQuestion)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" data-mark-ch="${escLc(c.id)}">
+              ${done ? 'Sudah Dipelajari ✓' : 'Tandai Selesai'}
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface);" data-ask-ch="${escLc(c.title)}">
+              Tanya S3RVOX AI
+            </button>
+          </div>
+        </div>
+      </details>`;
+  }
 
   function renderBooks() {
     const el = document.getElementById('lc-books-container');
     if (!el) return;
-    el.innerHTML = BOOKS.map((b) => `
-      <div class="sim-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <span class="pill-level">${b.badge}</span>
-          <small style="opacity:.7;">Sumber: ${b.source}</small>
+    const catalog = getCatalog();
+    const q = lcSearchQuery.trim().toLowerCase();
+
+    const filterHtml = `
+      <div class="sim-card" style="padding:12px;">
+        <div class="sim-field" style="margin-bottom:8px;">
+          <input id="lc-search-input" type="search" placeholder="Cari topik bab (mis. HPP, rekonsiliasi, penyusutan, perpetual)..." value="${escLc(lcSearchQuery)}" />
         </div>
-        <h3 style="margin:4px 0;">${b.title}</h3>
-        <p style="font-size:.86rem;opacity:.85;margin:0 0 10px;">${b.desc}</p>
-        ${b.chapters.map((c) => {
-          const done = prog.doneChapters.includes(c.id);
-          return `
-            <details style="border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:10px;margin-bottom:8px;">
-              <summary style="font-weight:600;cursor:pointer;">${done ? '✅ ' : ''}${c.title}</summary>
-              <div style="font-size:.85rem;line-height:1.55;margin-top:8px;">
-                <p><strong>Tujuan:</strong> ${c.goal}</p>
-                <p>${c.body}</p>
-                <div class="sim-note"><strong>Contoh PD Nusantara Niaga:</strong><br/>${c.example}</div>
-                <p style="margin-top:8px;"><strong>Ringkasan:</strong> ${c.summary}</p>
-                <button type="button" class="btn btn-primary btn-sm" data-mark-ch="${c.id}">
-                  ${done ? 'Sudah Dipelajari ✓' : 'Tandai Selesai'}
-                </button>
-              </div>
-            </details>`;
-        }).join('')}
+        <div class="sim-subtabs" style="margin-bottom:0;padding-bottom:2px;">
+          <button type="button" class="sim-subtab ${activeCourseFilter === 'ALL' ? 'active' : ''}" data-course-filter="ALL">Semua (${catalog.reduce((s, b) => s + b.chapters.length, 0)})</button>
+          ${catalog.map((b) => `<button type="button" class="sim-subtab ${activeCourseFilter === b.id ? 'active' : ''}" data-course-filter="${escLc(b.id)}">${escLc(b.code ? b.code + '. ' : '')}${escLc(b.title.split('—')[0].trim())}</button>`).join('')}
+        </div>
       </div>
-    `).join('');
+    `;
+
+    const visibleBooks = catalog
+      .filter((b) => activeCourseFilter === 'ALL' || b.id === activeCourseFilter)
+      .map((b) => {
+        const chapters = q
+          ? b.chapters.filter((c) => JSON.stringify(c).toLowerCase().includes(q))
+          : b.chapters;
+        return { ...b, chapters };
+      })
+      .filter((b) => b.chapters.length > 0);
+
+    const booksHtml = visibleBooks.length
+      ? visibleBooks.map((b) => {
+          const doneInBook = b.chapters.filter((c) => prog.doneChapters.includes(c.id)).length;
+          return `
+            <div class="sim-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="pill-level">${escLc(b.badge)}</span>
+                <small style="opacity:.75;">${doneInBook} / ${b.chapters.length} bab selesai</small>
+              </div>
+              <h3 style="margin:4px 0;">${escLc(b.code ? b.code + '. ' : '')}${escLc(b.title)}</h3>
+              <p style="font-size:.86rem;opacity:.85;margin:0 0 12px;">${escLc(b.desc)}</p>
+              ${b.chapters.map((c) => renderChapterRich(c, prog.doneChapters.includes(c.id))).join('')}
+            </div>`;
+        }).join('')
+      : '<div class="sim-card"><p style="margin:0;opacity:.8;">Tidak ada bab yang cocok dengan pencarian Anda.</p></div>';
+
+    el.innerHTML = filterHtml + booksHtml;
+
+    const searchEl = document.getElementById('lc-search-input');
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => {
+        lcSearchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        renderBooks();
+        const next = document.getElementById('lc-search-input');
+        if (next) {
+          next.focus();
+          next.setSelectionRange(pos, pos);
+        }
+      });
+    }
   }
 
   function renderBankAndExam() {
@@ -242,7 +405,7 @@
     const questionsHtml = activeQuestions.map((item, i) => `
       <div class="sim-card">
         <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
-          <span class="pill-level">${item.cat} • ${item.level}</span>
+          <span class="pill-level">${escLc(item.chapterId || item.cat || "UAS")} • ${escLc(item.level)}</span>
           <small>Soal ${i + 1} / ${activeQuestions.length}</small>
         </div>
         <p style="font-weight:600;font-size:.92rem;">${item.q}</p>
@@ -257,20 +420,75 @@
       </div>
     `).join('');
 
+    const courseOpts = `<option value="ALL">Semua Mata Kuliah</option>` + getCatalog().map((c) => `<option value="${escLc(c.id)}" ${bankCourseFilter === c.id ? 'selected' : ''}>${escLc(c.title)}</option>`).join('');
     el.innerHTML = drillsHtml + `
-      <div class="sim-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong>Bank Soal Pilihan Ganda (${activeQuestions.length} Soal)</strong>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-secondary btn-sm" id="lc-shuffle-btn">Acak Soal</button>
-          <button type="button" class="btn btn-primary btn-sm" id="lc-finish-btn">Selesai & Nilai UAS</button>
+      <div class="sim-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <strong>Bank Soal Terintegrasi (${activeQuestions.length} Soal)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="sim-subtab ${bankMode === 'latihan' ? 'active' : ''}" id="lc-mode-latihan">Mode Latihan</button>
+            <button type="button" class="sim-subtab ${bankMode === 'uas' ? 'active' : ''}" id="lc-mode-uas">Mode UAS</button>
+          </div>
+        </div>
+        <div class="sim-form-grid" style="margin-bottom:10px;">
+          <div class="sim-field"><label>Filter Mata Kuliah</label><select id="lc-bank-course">${courseOpts}</select></div>
+          <div class="sim-field"><label>Filter Tingkat</label>
+            <select id="lc-bank-level">
+              <option value="ALL" ${bankLevelFilter === 'ALL' ? 'selected' : ''}>Semua Level</option>
+              <option value="Mudah" ${bankLevelFilter === 'Mudah' ? 'selected' : ''}>Mudah</option>
+              <option value="Sedang" ${bankLevelFilter === 'Sedang' ? 'selected' : ''}>Sedang</option>
+              <option value="Sulit" ${bankLevelFilter === 'Sulit' ? 'selected' : ''}>Sulit</option>
+            </select>
+          </div>
+          <div class="sim-field"><label>Filter Tipe Soal</label>
+            <select id="lc-bank-type">
+              <option value="ALL" ${bankTypeFilter === 'ALL' ? 'selected' : ''}>Semua Tipe</option>
+              <option value="pg" ${bankTypeFilter === 'pg' ? 'selected' : ''}>Pilihan Ganda</option>
+              <option value="hitung" ${bankTypeFilter === 'hitung' ? 'selected' : ''}>Perhitungan</option>
+              <option value="jurnal" ${bankTypeFilter === 'jurnal' ? 'selected' : ''}>Jurnal Transaksi</option>
+              <option value="kasus" ${bankTypeFilter === 'kasus' ? 'selected' : ''}>Studi Kasus</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface-soft);" id="lc-shuffle-btn">Acak Soal</button>
+          <button type="button" class="btn btn-primary btn-sm" id="lc-finish-btn">${bankMode === 'uas' ? 'Selesai & Nilai UAS' : 'Rekap Skor Latihan'}</button>
         </div>
       </div>
       <div id="lc-exam-result" class="sim-card" style="display:none;"></div>
     ` + questionsHtml;
+
+    const applyFilters = () => {
+      bankCourseFilter = document.getElementById('lc-bank-course')?.value || 'ALL';
+      bankLevelFilter = document.getElementById('lc-bank-level')?.value || 'ALL';
+      bankTypeFilter = document.getElementById('lc-bank-type')?.value || 'ALL';
+      activeQuestions = getQuestionBank().filter((q) =>
+        (bankCourseFilter === 'ALL' || q.courseId === bankCourseFilter) &&
+        (bankLevelFilter === 'ALL' || q.level === bankLevelFilter) &&
+        (bankTypeFilter === 'ALL' || q.type === bankTypeFilter)
+      );
+      userAnswers = {};
+      examSubmitted = false;
+      renderBankAndExam();
+    };
+    ['lc-bank-course', 'lc-bank-level', 'lc-bank-type'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', applyFilters);
+    });
+    document.getElementById('lc-mode-latihan')?.addEventListener('click', () => {
+      bankMode = 'latihan';
+      examSubmitted = false;
+      renderBankAndExam();
+    });
+    document.getElementById('lc-mode-uas')?.addEventListener('click', () => {
+      bankMode = 'uas';
+      userAnswers = {};
+      examSubmitted = false;
+      renderBankAndExam();
+    });
   }
 
   function renderStats() {
-    const totalCh = BOOKS.reduce((s, b) => s + b.chapters.length, 0);
+    const totalCh = getCatalog().reduce((s, b) => s + b.chapters.length, 0);
     const doneCh = prog.doneChapters.length;
     const pct = totalCh ? Math.round((doneCh / totalCh) * 100) : 0;
     const el = document.getElementById('lc-stats-container');
@@ -298,6 +516,17 @@
     });
 
     document.getElementById('lc-books-container')?.addEventListener('click', (e) => {
+      const courseBtn = e.target?.closest('[data-course-filter]');
+      if (courseBtn) {
+        activeCourseFilter = courseBtn.dataset.courseFilter || 'ALL';
+        renderBooks();
+        return;
+      }
+      const askCh = e.target?.dataset?.askCh;
+      if (askCh && window.askGuruAI) {
+        window.askGuruAI(`Jelaskan secara mendalam dan sistematis materi "${askCh}" lengkap dengan contoh kasus dan 1 latihan singkat.`, 'dosen');
+        return;
+      }
       const chId = e.target?.dataset?.markCh;
       if (!chId) return;
       if (!prog.doneChapters.includes(chId)) prog.doneChapters.push(chId);
@@ -326,43 +555,43 @@
         return;
       }
 
-      // Pilih Jawaban Pilihan Ganda
+      // Pilih Jawaban Pilihan Ganda (mode UAS: kunci disembunyikan sampai selesai)
       const qId = e.target?.dataset?.ansQ;
       const idx = Number(e.target?.dataset?.ansIdx);
       if (qId && !Number.isNaN(idx)) {
+        if (examSubmitted) return;
         userAnswers[qId] = idx;
-        const q = QUESTION_BANK.find((x) => x.id === qId);
+        document.querySelectorAll(`[data-ans-q="${qId}"]`).forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.ansIdx) === idx);
+        });
         const fb = document.getElementById('fb-' + qId);
-        if (q && fb) {
-          const ok = idx === q.answer;
+        if (fb) {
           fb.style.display = 'block';
-          fb.innerHTML = `${ok ? '<strong style="color:#059669;">BENAR!</strong>' : '<strong style="color:#dc2626;">BELUM TEPAT.</strong> Kunci: <strong>' + String.fromCharCode(65 + q.answer) + '</strong>.'}<br/>${q.explain}`;
+          if (bankMode === 'latihan') {
+            const q = activeQuestions.find((x) => x.id === qId);
+            if (q) {
+              const ok = idx === q.answer;
+              fb.innerHTML = `${ok ? '<strong style="color:#059669;">BENAR!</strong>' : '<strong style="color:#dc2626;">BELUM TEPAT.</strong> Kunci: <strong>' + String.fromCharCode(65 + q.answer) + '</strong>.'}<br/>${escLc(q.explain)}`;
+            }
+          } else {
+            fb.innerHTML = `Jawaban <strong>${String.fromCharCode(65 + idx)}</strong> tersimpan. Pembahasan akan tampil setelah klik <strong>Selesai & Nilai UAS</strong>.`;
+          }
         }
         return;
       }
 
-      // Acak Soal
+      // Acak Soal (Fisher-Yates)
       if (e.target?.id === 'lc-shuffle-btn') {
-        activeQuestions = [...QUESTION_BANK].sort(() => Math.random() - 0.5);
+        activeQuestions = shuffleArray(activeQuestions.length ? activeQuestions : getQuestionBank());
         userAnswers = {};
+        examSubmitted = false;
         renderBankAndExam();
         return;
       }
 
       // Selesai & Nilai UAS
       if (e.target?.id === 'lc-finish-btn') {
-        let benar = 0;
-        activeQuestions.forEach((q) => { if (userAnswers[q.id] === q.answer) benar++; });
-        const skor = Math.round((benar / activeQuestions.length) * 100);
-        prog.attempts += 1;
-        if (skor > prog.bestScore) prog.bestScore = skor;
-        saveProg(prog);
-        renderStats();
-        const res = document.getElementById('lc-exam-result');
-        if (res) {
-          res.style.display = 'block';
-          res.innerHTML = `<h3>Hasil Simulasi UAS: ${skor}%</h3><p>Benar: <strong>${benar}</strong> dari <strong>${activeQuestions.length}</strong> soal. ${skor >= 80 ? 'Sangat siap untuk UAS!' : 'Pelajari ulang Buku 1 (Metode Fisik/Periodik) dan coba lagi.'}</p>`;
-        }
+        finishExam(false);
       }
     });
 
@@ -377,7 +606,7 @@
         if (out) out.textContent = `${m}:${s}`;
         if (timeLeft <= 0) {
           clearInterval(timerId);
-          alert('Waktu Simulasi UAS 30 menit selesai!');
+          finishExam(true);
         }
       }, 1000);
     });

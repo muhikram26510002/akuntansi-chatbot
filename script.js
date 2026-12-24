@@ -204,7 +204,11 @@
   }
 
   function todayStr() {
-    return new Date().toISOString().slice(0, 10);
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
   /* ===== THEME ===== */
@@ -490,6 +494,7 @@
   }
 
   document.getElementById('btn-reset-progres')?.addEventListener('click', () => {
+    if (!confirm('Yakin ingin menghapus seluruh progres belajar & riwayat kuis dasar?')) return;
     progress = { completedMateri: [], quizHistory: [], dailyDoneDate: '', dailyTotal: 0 };
     saveProgress();
     renderMateri();
