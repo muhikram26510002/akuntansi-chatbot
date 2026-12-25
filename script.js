@@ -233,7 +233,7 @@
   function navigateToView(name) {
     views.forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
     document.querySelectorAll('.nav-link, .bnav-item').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.nav === name);
+      btn.classList.toggle('active', btn.dataset.nav === name || (name === 'usaha' && btn.dataset.nav === 'simulasi'));
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'progres') renderProgress();
