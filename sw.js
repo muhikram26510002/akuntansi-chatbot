@@ -1,4 +1,4 @@
-const CACHE_VERSION = 's3rvox-ai-stie-v3.0.0-chatbot-v4';
+const CACHE_VERSION = 's3rvox-ai-stie-v3.0.0-final-r2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   '/curriculum-data.js',
   '/question-bank-data.js',
   '/learning-center.js',
-  '/v2-modules.js',
+  '/v2-modules.js', 
   '/usaha-mandiri.js',
   '/perpustakaan-dosen.js',
   '/manifest.json',
