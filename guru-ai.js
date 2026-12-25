@@ -250,6 +250,7 @@
 
     const userTime = nowTime();
     appendMessage('user', cleanText, userTime);
+    inputEl.value = '';
     setBusy(true, 'Mengetik...');
 
     if (!navigator.onLine) {
@@ -303,8 +304,8 @@
       typing.bubble.innerHTML = formatMessage(fallbackReply);
       typing.time.textContent = nowTime();
       scrollToBottom();
-      // Pertahankan teks pengguna agar mudah dicoba ulang
-      inputEl.value = cleanText;
+      // Kosongkan kolom input agar chat tidak terlihat macet (pesan tetap ada di riwayat)
+      inputEl.value = '';
       setBusy(false, 'API bermasalah • Tutor Lokal');
     }
   }
