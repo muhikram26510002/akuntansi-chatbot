@@ -6,7 +6,7 @@
     progressKey: 'akuntansi_ai_progress_v1',
     uasProgressKey: 's3rvox_uas_progress_v2',
     simStorageKey: 's3rvox_simulasi_celebes_v1',
-    maxHistorySent: 6
+    maxHistorySent: 8
   };
 
   const messagesEl = document.getElementById('ai-messages');
@@ -131,7 +131,7 @@
     if (chatHistory.length === 0) {
       appendMessage(
         'bot',
-        'Halo! Saya **Guru AI**. Mau belajar Pengantar Akuntansi dari nol, bahas jurnal umum, atau latihan soal hari ini?',
+        'Halo! Saya **S3RVOX AI**. Mau belajar Pengantar Akuntansi dari nol, bahas metode fisik/perpetual, atau latihan soal hari ini?',
         nowTime()
       );
       return;
@@ -170,26 +170,106 @@
     if (statusEl && label) statusEl.textContent = label;
   }
 
+
+  function localOfflineTutor(promptText) {
+    const q = String(promptText || '').toLowerCase();
+    if (q.includes('debit') || q.includes('kredit') || q.includes('saldo normal')) {
+      return [
+        '**Mode Offline (Tutor Lokal) — Aturan Debit & Kredit**',
+        '- **Aset, Beban, Prive, Retur & Potongan Penjualan:** bertambah di **Debit**, berkurang di Kredit.',
+        '- **Liabilitas, Ekuitas, Pendapatan, Retur & Potongan Pembelian:** bertambah di **Kredit**, berkurang di Debit.',
+        '- **Cek Keseimbangan:** setiap transaksi wajib **Total Debit = Total Kredit**.'
+      ].join('\n');
+    }
+    if (q.includes('persamaan') || q.includes('aset =')) {
+      return [
+        '**Mode Offline (Tutor Lokal) — Persamaan Dasar Akuntansi**',
+        '- Rumus inti: **Aset = Liabilitas + Ekuitas**.',
+        '- Contoh: Setor modal tunai Rp5.000.000 → **Kas (+)** Rp5.000.000 dan **Modal (+)** Rp5.000.000.',
+        '- Beli peralatan Rp2.000.000 tunai → **Peralatan (+)** dan **Kas (−)**, total Aset tetap seimbang.'
+      ].join('\n');
+    }
+    if (q.includes('hpp') || q.includes('periodik') || q.includes('fisik') || q.includes('perpetual')) {
+      return [
+        '**Mode Offline (Tutor Lokal) — Periodik (Fisik) vs Perpetual**',
+        '- **Periodik/Fisik:** pembelian dicatat ke akun **Pembelian**; penjualan 1 jurnal (Piutang/Kas vs Penjualan). HPP dihitung akhir periode: `Persediaan Awal + Pembelian Bersih − Persediaan Akhir`.',
+        '- **Perpetual:** mutasi barang langsung ke **Persediaan Barang Dagang**; penjualan & retur dicatat **2 pasang jurnal** (harga jual & HPP/Persediaan).',
+        '- Buka tab **Materi → PDF Dosen (5)** untuk studi kasus lengkap PD Nusantara Niaga.'
+      ].join('\n');
+    }
+    if (q.includes('penyusutan') || q.includes('depresiasi') || q.includes('garis lurus')) {
+      return [
+        '**Mode Offline (Tutor Lokal) — Penyusutan Garis Lurus**',
+        '- Rumus per tahun: `(Harga Perolehan − Nilai Residu) ÷ Umur Ekonomis`.',
+        '- Penyusutan per bulan = hasil per tahun ÷ 12.',
+        '- Jurnal penyesuaian: **Debit** Beban Penyusutan | **Kredit** Akumulasi Penyusutan.'
+      ].join('\n');
+    }
+    if (q.includes('rekonsiliasi') || q.includes('bank')) {
+      return [
+        '**Mode Offline (Tutor Lokal) — Rekonsiliasi Bank**',
+        '- Sisi **Bank:** Saldo rekening koran + *Deposit in Transit* − *Outstanding Check*.',
+        '- Sisi **Buku:** Saldo kas perusahaan + pendapatan bunga/jasa giro − biaya admin bank − cek kosong (NSF).',
+        '- Keduanya harus menghasilkan **Saldo Kas Benar** yang sama. Gunakan kalkulator di **Praktik → Simulasi Kantor**.'
+      ].join('\n');
+    }
+    if (q.includes('cash opname') || q.includes('opname')) {
+      return [
+        '**Mode Offline (Tutor Lokal) — Cash Opname**',
+        '- Hitung seluruh fisik uang kertas & logam per pecahan, lalu bandingkan dengan saldo Buku Kas.',
+        '- Jika Fisik < Buku: selisih kas kurang (cek bukti yang belum dicatat). Jika Fisik > Buku: selisih kas lebih.'
+      ].join('\n');
+    }
+    return [
+      '**Mode Offline (Tutor Lokal)**',
+      'Saat ini saya menjawab secara lokal tanpa koneksi AI Cloud. Topik yang bisa langsung saya jelaskan offline: **Debit/Kredit**, **Persamaan Dasar**, **HPP (Periodik vs Perpetual)**, **Penyusutan**, **Rekonsiliasi Bank**, dan **Cash Opname**.',
+      'Semua fitur **Materi**, **PDF Dosen**, **Latihan**, **Simulasi Kantor**, dan **Usaha Saya (Rp0)** tetap berjalan 100% offline.'
+    ].join('\n');
+  }
+
+  function fetchWithRetry(url, options, attempt = 0) {
+    return fetch(url, options).then(async (res) => {
+      if ((res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) && attempt < 1) {
+        await new Promise((r) => setTimeout(r, 1500));
+        return fetchWithRetry(url, options, attempt + 1);
+      }
+      return res;
+    });
+  }
+
+  let lastSendAt = 0;
   async function sendMessage(text) {
     const cleanText = String(text || '').trim();
     if (isBusy || !cleanText) return;
+    const nowMs = Date.now();
+    if (nowMs - lastSendAt < 3000) {
+      if (statusEl) statusEl.textContent = 'Tunggu sebentar (jeda 3 detik)...';
+      return;
+    }
+    lastSendAt = nowMs;
 
     const userTime = nowTime();
     appendMessage('user', cleanText, userTime);
-    inputEl.value = '';
     setBusy(true, 'Mengetik...');
 
     if (!navigator.onLine) {
-      const offlineMsg = 'Koneksi internet terputus. Pastikan internet aktif lalu coba kirim pesan lagi.';
-      appendMessage('bot', offlineMsg, nowTime());
-      setBusy(false, 'Offline');
+      const offlineReply = localOfflineTutor(cleanText);
+      const botTime = nowTime();
+      appendMessage('bot', offlineReply, botTime);
+      chatHistory.push(
+        { role: 'user', text: cleanText, time: userTime },
+        { role: 'model', text: offlineReply, time: botTime }
+      );
+      saveHistory();
+      inputEl.value = '';
+      setBusy(false, 'Offline • Tutor Lokal');
       return;
     }
 
     const typing = appendMessage('bot', '', nowTime(), true);
 
     try {
-      const res = await fetch(AI_CONFIG.endpoint, {
+      const res = await fetchWithRetry(AI_CONFIG.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -205,7 +285,7 @@
         throw new Error((data && data.error) || `HTTP ${res.status}`);
       }
 
-      const reply = (data && data.reply) || 'Belum ada jawaban dari Guru AI.';
+      const reply = (data && data.reply) || 'Belum ada jawaban dari S3RVOX AI.';
       const botTime = nowTime();
       typing.bubble.innerHTML = formatMessage(reply);
       typing.time.textContent = botTime;
@@ -216,14 +296,16 @@
         { role: 'model', text: reply, time: botTime }
       );
       saveHistory();
-      setBusy(false, 'Online • Siap membantu');
+      inputEl.value = '';
+      setBusy(false, 'Online (AI Cloud) • Siap membantu');
     } catch (err) {
-      typing.bubble.innerHTML = formatMessage(
-        `Maaf, gagal terhubung ke Guru AI (${err.message}). Coba kirim ulang sebentar lagi.`
-      );
+      const fallbackReply = `**API sedang bermasalah (${err.message}).** Dialihkan otomatis ke **Tutor Lokal (Offline)**:\n\n` + localOfflineTutor(cleanText);
+      typing.bubble.innerHTML = formatMessage(fallbackReply);
       typing.time.textContent = nowTime();
       scrollToBottom();
-      setBusy(false, 'Koneksi terganggu');
+      // Pertahankan teks pengguna agar mudah dicoba ulang
+      inputEl.value = cleanText;
+      setBusy(false, 'API bermasalah • Tutor Lokal');
     }
   }
 
@@ -250,10 +332,14 @@
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
       if (isBusy) return;
+      if (chatHistory.length > 0 && !window.confirm('Mulai percakapan baru? Riwayat chat saat ini akan dibersihkan.')) return;
       chatHistory = [];
       saveHistory();
-      renderHistory();
-      if (statusEl) statusEl.textContent = 'Online • Siap membantu';
+      window.addEventListener('online', () => { if (statusEl && !isBusy) statusEl.textContent = 'Online (AI Cloud) • Siap membantu'; });
+  window.addEventListener('offline', () => { if (statusEl && !isBusy) statusEl.textContent = 'Offline • Tutor Lokal'; });
+  if (statusEl) statusEl.textContent = navigator.onLine ? 'Online (AI Cloud) • Siap membantu' : 'Offline • Tutor Lokal';
+  renderHistory();
+      if (statusEl) statusEl.textContent = navigator.onLine ? 'Online (AI Cloud) • Siap membantu' : 'Offline • Tutor Lokal';
     });
   }
 

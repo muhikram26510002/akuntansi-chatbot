@@ -1,4 +1,4 @@
-const CACHE_VERSION = 's3rvox-ai-stie-v3.0.1';
+const CACHE_VERSION = 's3rvox-ai-stie-v3.0.0-final';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 

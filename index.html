@@ -27,24 +27,19 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand" data-nav="beranda">
-        <div class="brand-logo" aria-hidden="true">AI</div>
+        <div class="brand-logo" aria-hidden="true">SX</div>
         <div class="brand-text">
-          <span class="brand-title">Akuntansi AI</span>
-          <span class="brand-sub">STIE Makassar • Rini Bakehouse</span>
+          <span class="brand-title">S3RVOX AI STIE</span>
+          <span class="brand-sub">Akademik, UAS &amp; Usaha Mandiri</span>
         </div>
       </div>
 
       <nav class="desktop-nav" aria-label="Navigasi Utama">
         <button class="nav-link active" data-nav="beranda">Beranda</button>
-        <button class="nav-link" data-nav="chat">Chat S3RVOX AI</button>
+        <button class="nav-link" data-nav="chat">Chat AI</button>
         <button class="nav-link" data-nav="materi">Materi</button>
-        <button class="nav-link" data-nav="simulasi">Praktik &amp; Usaha</button>
-        <button class="nav-link" data-nav="learning">UAS Center</button>
-        <button class="nav-link" data-nav="latihan">Latihan</button>
-        <button class="nav-link" data-nav="karier">Karier</button>
-        <button class="nav-link" data-nav="progres">Progres</button>
-        <button class="nav-link" data-nav="perpustakaan">Perpustakaan Dosen</button>
-        <button class="nav-link" data-nav="akun">Akun &amp; Backup</button>
+        <button class="nav-link" data-nav="simulasi">Praktik</button>
+        <button class="nav-link" data-nav="akun">Akun &amp; Progres</button>
       </nav>
 
       <div class="topbar-actions">
@@ -56,6 +51,7 @@
   </header>
 
   <main class="app-main">
+    <div id="context-subnav" class="context-subnav" role="tablist" aria-label="Sub-menu Fitur" hidden></div>
     <!-- ==================== 1. BERANDA (LANDING PAGE) ==================== -->
     <section id="view-beranda" class="view active">
       <div class="hero-card">
@@ -77,8 +73,8 @@
               <span>Pemula – Lanjutan</span>
             </div>
             <div class="mini-stat">
-              <strong>14+ Topik</strong>
-              <span>Siklus Akuntansi</span>
+              <strong>35 Bab</strong>
+              <span>7 Mata Kuliah</span>
             </div>
             <div class="mini-stat">
               <strong>24/7 AI</strong>
@@ -163,7 +159,7 @@
             </div>
             <div class="chat-meta">
               <div class="chat-name">S3RVOX AI Akuntansi</div>
-              <div id="ai-status" class="chat-status">Online • Siap membantu</div>
+              <div id="ai-status" class="chat-status">Online (AI Cloud) • Siap membantu</div>
             </div>
           </div>
           <button id="ai-clear-btn" class="chat-clear-btn" type="button" title="Percakapan Baru">
@@ -851,7 +847,7 @@
     </button>
     <button class="bnav-item" data-nav="chat" type="button">
       <span class="bnav-icon">💬</span>
-      <span class="bnav-label">S3RVOX AI</span>
+      <span class="bnav-label">Chat AI</span>
     </button>
     <button class="bnav-item" data-nav="materi" type="button">
       <span class="bnav-icon">📚</span>
@@ -861,28 +857,8 @@
       <span class="bnav-icon">🏢</span>
       <span class="bnav-label">Praktik</span>
     </button>
-        <button class="bnav-item" data-nav="learning" type="button">
-      <span class="bnav-icon">🎓</span>
-      <span class="bnav-label">UAS</span>
-    </button>
-    <button class="bnav-item" data-nav="latihan" type="button">
-      <span class="bnav-icon">🎯</span>
-      <span class="bnav-label">Latihan</span>
-    </button>
-    <button class="bnav-item" data-nav="karier" type="button">
-      <span class="bnav-icon">💼</span>
-      <span class="bnav-label">Karier</span>
-    </button>
-    <button class="bnav-item" data-nav="progres" type="button">
-      <span class="bnav-icon">📈</span>
-      <span class="bnav-label">Progres</span>
-    </button>
-    <button class="bnav-item" data-nav="perpustakaan" type="button">
-      <span class="bnav-icon">📂</span>
-      <span class="bnav-label">Dokumen</span>
-    </button>
     <button class="bnav-item" data-nav="akun" type="button">
-      <span class="bnav-icon">🎓</span>
+      <span class="bnav-icon">👤</span>
       <span class="bnav-label">Akun</span>
     </button>
   </nav>

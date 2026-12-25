@@ -230,11 +230,67 @@
   /* ===== NAVIGATION ===== */
   const views = document.querySelectorAll('.view');
   const navTriggers = document.querySelectorAll('[data-nav]');
+  const SUBNAV_GROUPS = {
+    materi: {
+      parent: 'materi',
+      items: [
+        { id: 'materi', label: 'Modul Dasar' },
+        { id: 'perpustakaan', label: 'PDF Dosen (5)' },
+        { id: 'learning', label: 'Mata Kuliah & UAS' }
+      ]
+    },
+    praktik: {
+      parent: 'simulasi',
+      items: [
+        { id: 'simulasi', label: 'Simulasi Kantor' },
+        { id: 'usaha', label: 'Usaha Saya (Rp0)' },
+        { id: 'latihan', label: 'Latihan Harian' },
+        { id: 'learning', label: 'Simulasi UAS' },
+        { id: 'karier', label: 'Karier' }
+      ]
+    },
+    akun: {
+      parent: 'akun',
+      items: [
+        { id: 'akun', label: 'Profil & Backup' },
+        { id: 'progres', label: 'Progres Akademik' }
+      ]
+    }
+  };
+
+  function getGroupForView(name) {
+    if (name === 'materi' || name === 'perpustakaan') return SUBNAV_GROUPS.materi;
+    if (name === 'simulasi' || name === 'usaha' || name === 'latihan' || name === 'karier' || name === 'learning') return SUBNAV_GROUPS.praktik;
+    if (name === 'akun' || name === 'progres') return SUBNAV_GROUPS.akun;
+    return null;
+  }
+
+  function renderSubnav(name) {
+    const bar = document.getElementById('context-subnav');
+    if (!bar) return;
+    const group = getGroupForView(name);
+    if (!group) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = group.items
+      .map((item) => `<button type="button" class="subnav-pill${item.id === name ? ' active' : ''}" data-subnav="${item.id}">${item.label}</button>`)
+      .join('');
+    bar.querySelectorAll('[data-subnav]').forEach((btn) => {
+      btn.addEventListener('click', () => navigateToView(btn.dataset.subnav));
+    });
+  }
+
   function navigateToView(name) {
     views.forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
+    const group = getGroupForView(name);
+    const activeParent = group ? group.parent : name;
     document.querySelectorAll('.nav-link, .bnav-item').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.nav === name || (name === 'usaha' && btn.dataset.nav === 'simulasi'));
+      btn.classList.toggle('active', btn.dataset.nav === activeParent);
     });
+    renderSubnav(name);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'progres') renderProgress();
   }
