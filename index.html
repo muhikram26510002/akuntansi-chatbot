@@ -148,27 +148,43 @@
       </div>
     </section>
 
-    <!-- ==================== 2. CHAT GURU AI (INSTAGRAM DM STYLE) ==================== -->
+    <!-- ==================== 2. CHAT S3RVOX AI (NATURAL & MINIMALIST) ==================== -->
     <section id="view-chat" class="view">
       <div class="chat-shell">
         <div class="chat-header">
           <div class="chat-identity">
             <div class="chat-avatar">
               <span>SX</span>
-              <span class="avatar-online-dot"></span>
+              <span id="ai-status-dot" class="avatar-online-dot" aria-hidden="true"></span>
             </div>
             <div class="chat-meta">
-              <div class="chat-name">S3RVOX AI Akuntansi</div>
-              <div id="ai-status" class="chat-status">Online (AI Cloud) • Siap membantu</div>
+              <div class="chat-name-row">
+                <span class="chat-name">S3RVOX AI</span>
+              </div>
+              <span id="ai-status" class="sr-only" aria-live="polite"></span>
             </div>
           </div>
-          <button id="ai-clear-btn" class="chat-clear-btn" type="button" title="Percakapan Baru">
-            🗑️ Baru
-          </button>
+          <div class="chat-header-actions">
+            <button id="ai-sessions-btn" class="chat-icon-btn" type="button" title="Riwayat Percakapan" aria-label="Riwayat Percakapan">
+              Riwayat
+            </button>
+            <button id="ai-clear-btn" class="chat-clear-btn" type="button" title="Percakapan Baru" aria-label="Percakapan Baru">
+              + Baru
+            </button>
+          </div>
         </div>
 
-        <div class="ai-mode-bar" role="tablist" aria-label="Mode AI Tutor">
-          <button type="button" class="ai-mode-btn active" data-ai-mode="tutor">Tutor</button>
+        <div id="ai-sessions-drawer" class="ai-sessions-drawer" hidden>
+          <div class="ai-drawer-head">
+            <span>Riwayat Percakapan</span>
+            <button id="ai-sessions-close" class="ai-drawer-close" type="button" aria-label="Tutup riwayat">✕</button>
+          </div>
+          <div id="ai-sessions-list" class="ai-sessions-list"></div>
+        </div>
+
+        <div class="ai-mode-bar" role="tablist" aria-label="Gaya Jawaban AI">
+          <button type="button" class="ai-mode-btn active" data-ai-mode="auto">Otomatis</button>
+          <button type="button" class="ai-mode-btn" data-ai-mode="tutor">Tutor</button>
           <button type="button" class="ai-mode-btn" data-ai-mode="dosen">Dosen</button>
           <button type="button" class="ai-mode-btn" data-ai-mode="koreksi">Koreksi</button>
           <button type="button" class="ai-mode-btn" data-ai-mode="latihan">Latihan</button>
@@ -178,21 +194,23 @@
 
         <div id="ai-messages" class="chat-messages" aria-live="polite"></div>
 
-        <div class="ai-quick-prompts" aria-label="Pertanyaan Cepat">
-          <button type="button" data-prompt="Jelaskan aturan debit dan kredit dari nol dengan contoh sederhana.">Debit/Kredit</button>
-          <button type="button" data-prompt="Jelaskan persamaan dasar akuntansi (Aset = Liabilitas + Ekuitas) dengan contoh transaksi.">Persamaan Dasar</button>
-          <button type="button" data-prompt="Buatkan contoh jurnal umum untuk pembelian bahan baku dan penjualan tunai di Rini Bakehouse.">Jurnal Umum</button>
-          <button type="button" data-prompt="Jelaskan cara menghitung penyusutan aset tetap metode garis lurus.">Penyusutan</button>
-          <button type="button" data-prompt="Buatkan 1 soal latihan jurnal umum singkat beserta pilihan jawabannya.">Latihan Soal</button>
+        <div id="ai-followup-bar" class="ai-followup-bar" aria-label="Lanjutan Percakapan" hidden></div>
+
+        <div class="ai-quick-prompts" aria-label="Saran Obrolan">
+          <button type="button" data-prompt="Halo, apa kabar?">Halo!</button>
+          <button type="button" data-prompt="Jelaskan aturan debit dan kredit secara sederhana.">Debit/Kredit</button>
+          <button type="button" data-prompt="Bedanya metode periodik dan perpetual apa ya?">Fisik vs Perpetual</button>
+          <button type="button" data-prompt="Buatkan contoh jurnal umum sederhana.">Contoh Jurnal</button>
+          <button type="button" data-prompt="Kasih 1 soal latihan akuntansi singkat dong.">Latihan Soal</button>
         </div>
 
         <form id="ai-chat-form" class="chat-input-bar" autocomplete="off">
-          <input
+          <textarea
             id="ai-input"
-            type="text"
-            placeholder="Tanya soal jurnal, akun, penyusutan..."
+            rows="1"
+            placeholder="Ketik pesan atau tanya apa saja..."
             aria-label="Tulis pesan untuk S3RVOX AI"
-          />
+          ></textarea>
           <button id="ai-send-btn" class="chat-send-btn" type="submit" aria-label="Kirim pesan">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"></line>

@@ -1,6 +1,6 @@
 // Rate limiter ringan per instance serverless (perlindungan dasar terhadap spam)
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX_REQ = 20;
+const RATE_LIMIT_MAX_REQ = 25;
 const ipBuckets = new Map();
 
 function isRateLimited(req) {
@@ -21,15 +21,23 @@ function isRateLimited(req) {
 }
 
 const MODE_PROMPTS = {
-  dosen: 'MODE DOSEN: Jelaskan teori akuntansi secara sistematis, akademis, dan akurat sesuai prinsip akuntansi Indonesia (SAK/EMKM bila relevan). Sertakan definisi, konsep inti, rumus jika ada, dan ringkasan.',
-  tutor: 'MODE TUTOR: Ajari mahasiswa pemula dari nol dengan bahasa Indonesia sederhana, sabar, dan bertahap. Mulai dari 1 kalimat inti, jabarkan logika Debit = Kredit, beri 1 contoh konkret sederhana, dan akhiri dengan 1 pertanyaan latihan singkat.',
-  koreksi: 'MODE KOREKSI: Periksa jawaban mahasiswa langkah demi langkah. Sebutkan bagian yang sudah benar, tunjukkan letak kesalahan beserta alasannya, lalu berikan perbaikan yang benar secara jelas. Jika data soal kurang lengkap, katakan dengan jujur.',
-  latihan: 'MODE LATIHAN: Buat 1–3 soal latihan akuntansi sesuai topik yang diminta (pilihan ganda, hitungan, atau jurnal transaksi) beserta petunjuk singkat tanpa langsung membocorkan kunci sebelum diminta.',
+  auto: 'MODE OTOMATIS: Sesuaikan gaya bicara dengan maksud pengguna. Jika santai/sapaan, jawab hangat dan singkat seperti teman ngobrol. Jika akademik/tugas, jawab terstruktur, jelas, dan langsung ke inti.',
+  dosen: 'MODE DOSEN: Jelaskan materi perkuliahan secara sistematis, akademis, dan akurat sesuai prinsip Indonesia (SAK/EMKM atau dokumen dosen bila tersedia). Sertakan konsep inti, rumus bila ada, dan ringkasan.',
+  tutor: 'MODE TUTOR: Ajari dengan bahasa Indonesia sederhana, sabar, dan bertahap. Gunakan contoh konkret seperlunya tanpa menggurui atau terlalu panjang.',
+  koreksi: 'MODE KOREKSI: Periksa jawaban pengguna langkah demi langkah. Sebutkan bagian yang sudah benar, tunjukkan letak kesalahan beserta alasannya, lalu beri perbaikan yang jelas. Jika data kurang lengkap, katakan jujur.',
+  latihan: 'MODE LATIHAN: Buat 1–3 soal latihan sesuai topik yang diminta beserta petunjuk singkat tanpa membocorkan kunci sebelum diminta.',
   ujian: 'MODE UJIAN: Bertindak sebagai penguji UAS. Berikan soal simulasi bertahap atau evaluasi jawaban dengan standar penilaian akademik yang jelas.',
-  karier: 'MODE KARIER: Bahas praktik kerja staf akuntansi & administrasi keuangan di perusahaan Indonesia (kas kecil, faktur, rekonsiliasi bank, arsip dokumen, Excel akuntansi, dan laporan bulanan).'
+  karier: 'MODE KARIER: Bahas praktik kerja staf akuntansi, administrasi keuangan, dan dunia kerja di Indonesia secara praktis.'
+};
+
+const DEPTH_PROMPTS = {
+  short: 'TINGKAT JAWABAN: SINGKAT (1–3 kalimat langsung, natural, tanpa heading/daftar panjang).',
+  medium: 'TINGKAT JAWABAN: SEDANG (paragraf pendek yang rapi, gunakan poin hanya bila membantu kejelasan).',
+  deep: 'TINGKAT JAWABAN: MENDALAM (pembahasan terstruktur, lengkap, contoh konkret, dan analisis jelas).'
 };
 
 const VALID_MODES = Object.keys(MODE_PROMPTS);
+const VALID_DEPTHS = Object.keys(DEPTH_PROMPTS);
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -61,22 +69,27 @@ module.exports = async function handler(req, res) {
     body = req.body;
   }
 
-  const cleanMessage = String(body.message || '').trim().slice(0, 2000);
+  const cleanMessage = String(body.message || '').trim().slice(0, 2500);
   if (!cleanMessage) {
     return res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
   }
 
-  const requestedMode = String(body.mode || 'tutor').trim().toLowerCase();
-  const activeMode = VALID_MODES.includes(requestedMode) ? requestedMode : 'tutor';
-  const contextText = String(body.context || '').trim().slice(0, 1800);
+  const requestedMode = String(body.mode || 'auto').trim().toLowerCase();
+  const activeMode = VALID_MODES.includes(requestedMode) ? requestedMode : 'auto';
+  const requestedDepth = String(body.depth || 'medium').trim().toLowerCase();
+  const activeDepth = VALID_DEPTHS.includes(requestedDepth) ? requestedDepth : 'medium';
+  const intent = String(body.intent || '').trim().slice(0, 60);
+  const activeTopic = String(body.topic || '').trim().slice(0, 140);
+  const sessionSummary = String(body.summary || '').trim().slice(0, 1200);
+  const contextText = String(body.context || '').trim().slice(0, 2600);
 
   const rawHistory = Array.isArray(body.history)
     ? body.history
         .filter((h) => h && (h.role === 'user' || h.role === 'model') && String(h.text || '').trim())
-        .slice(-6)
+        .slice(-12)
         .map((h) => ({
           role: h.role,
-          parts: [{ text: String(h.text).trim().slice(0, 1200) }]
+          parts: [{ text: String(h.text).trim().slice(0, 1400) }]
         }))
     : [];
 
@@ -98,16 +111,25 @@ module.exports = async function handler(req, res) {
     parts: [
       {
         text: [
-          'Kamu adalah S3RVOX AI, asisten & tutor akuntansi STIE Makassar.',
+          'Kamu adalah S3RVOX AI, asisten percakapan modern & akademik untuk aplikasi S3RVOX AI STIE (STIE Makassar).',
+          'Gaya bicara: bahasa Indonesia yang natural, hangat, komunikatif, ringkas, tidak kaku, tidak seperti membaca buku teks kecuali diminta pembahasan mendalam.',
+          'Kamu bisa membahas percakapan santai, pertanyaan umum, opini, brainstorming, serta akademik: Akuntansi, Ekonomi, Bisnis, PPKn, Muamalah Islam, bantuan tugas, latihan soal, dan pemecahan masalah.',
+          'Jangan memperlakukan pesan lanjutan pendek (seperti "kenapa?", "contohnya?", "lanjutkan", "lebih sederhana") sebagai percakapan baru; selalu ikuti konteks riwayat percakapan.',
+          'Jika pengguna hanya menyapa atau bertanya ringan, balas singkat dan natural tanpa menawarkan daftar kemampuan panjang.',
+          'Pahami bahasa santai, singkatan (gmn, yg, dgn, gak, cth, dll.), dan typo ringan.',
           MODE_PROMPTS[activeMode],
-          'Aturan umum: gunakan bahasa Indonesia yang jelas, jangan mengarang angka/referensi jika data tidak cukup, pastikan setiap jurnal seimbang (Debit = Kredit), dan jangan memakai garis horizontal "---".',
-          contextText ? `Konteks belajar pengguna (ringkasan): ${contextText}` : ''
+          DEPTH_PROMPTS[activeDepth],
+          intent ? `Kategori terdeteksi: ${intent}` : '',
+          activeTopic ? `Topik aktif sesi: ${activeTopic}` : '',
+          sessionSummary ? `Ringkasan konteks sebelumnya: ${sessionSummary}` : '',
+          contextText ? `Referensi materi/data aplikasi S3RVOX (prioritaskan bila relevan, jangan mengarang isi dokumen yang tidak ada):\n${contextText}` : '',
+          'Aturan akurasi: jangan mengarang angka/isi dokumen dosen, pastikan jurnal akuntansi selalu seimbang (Debit = Kredit), dan jangan memakai garis horizontal "---".'
         ].filter(Boolean).join('\n')
       }
     ]
   };
 
-  const maxOutputTokens = activeMode === 'dosen' || activeMode === 'koreksi' || activeMode === 'latihan' ? 900 : 650;
+  const maxOutputTokens = activeDepth === 'short' ? 280 : activeDepth === 'deep' ? 1100 : 650;
 
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(rawModel)}:generateContent`;
@@ -142,7 +164,7 @@ module.exports = async function handler(req, res) {
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       'Belum ada jawaban yang dihasilkan. Coba ulangi pertanyaanmu.';
 
-    return res.status(200).json({ reply, mode: activeMode });
+    return res.status(200).json({ reply, mode: activeMode, depth: activeDepth });
   } catch (err) {
     console.error('API chat fetch error:', err?.message || err);
     return res.status(502).json({ error: 'Gagal menghubungi layanan AI. Periksa koneksi lalu coba lagi.' });

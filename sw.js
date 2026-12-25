@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   '/curriculum-data.js',
   '/question-bank-data.js',
   '/learning-center.js',
-  '/v2-modules.js',
+  '/v2-modules.js', 
   '/usaha-mandiri.js',
   '/perpustakaan-dosen.js',
   '/manifest.json',
