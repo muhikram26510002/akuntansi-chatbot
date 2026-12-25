@@ -1,4 +1,4 @@
-const CACHE_VERSION = 's3rvox-ai-stie-v2.2.0';
+const CACHE_VERSION = 's3rvox-ai-stie-v3.0.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -14,6 +14,8 @@ const CORE_ASSETS = [
   '/question-bank-data.js',
   '/learning-center.js',
   '/v2-modules.js',
+  '/usaha-mandiri.js',
+  '/perpustakaan-dosen.js',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
