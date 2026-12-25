@@ -141,8 +141,9 @@ html, body {
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
+  white-space: nowrap;
   cursor: pointer;
   transition: 0.2s ease;
 }
@@ -179,7 +180,7 @@ html, body {
 
 .view {
   display: none;
-  animation: fadeUp 0.28s ease;
+  animation: fadeUp 0.16s ease-out;
 }
 
 .view.active {
@@ -187,7 +188,7 @@ html, body {
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0.9; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -1111,3 +1112,54 @@ html, body {
 .pu-switcher { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 5px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); }
 .pu-btn { flex: 1 1 150px; padding: 10px 14px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.15s ease; }
 .pu-btn.active { background: var(--primary, #4f46e5); color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
+
+
+/* ===== V3.0 FINAL: CONTEXTUAL SUB-NAV & 5-MENU POLISH ===== */
+.context-subnav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.context-subnav::-webkit-scrollbar { display: none; }
+.context-subnav[hidden] { display: none !important; }
+.subnav-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.subnav-pill:hover {
+  border-color: var(--blue);
+  color: var(--text);
+}
+.subnav-pill.active {
+  background: var(--grad-primary);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+.bottom-nav {
+  grid-template-columns: repeat(5, 1fr) !important;
+  overflow-x: hidden !important;
+}
+.bottom-nav .bnav-item {
+  min-width: 0 !important;
+  width: 100%;
+  padding: 6px 2px;
+}
+.bottom-nav .bnav-label {
+  font-size: 11px;
+  white-space: nowrap;
+}
