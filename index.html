@@ -38,12 +38,11 @@
         <button class="nav-link active" data-nav="beranda">Beranda</button>
         <button class="nav-link" data-nav="chat">Chat S3RVOX AI</button>
         <button class="nav-link" data-nav="materi">Materi</button>
-        <button class="nav-link" data-nav="simulasi">Simulasi Kantor</button>
+        <button class="nav-link" data-nav="simulasi">Praktik &amp; Usaha</button>
         <button class="nav-link" data-nav="learning">UAS Center</button>
         <button class="nav-link" data-nav="latihan">Latihan</button>
         <button class="nav-link" data-nav="karier">Karier</button>
         <button class="nav-link" data-nav="progres">Progres</button>
-        <button class="nav-link" data-nav="usaha">Usaha Mandiri</button>
         <button class="nav-link" data-nav="perpustakaan">Perpustakaan Dosen</button>
         <button class="nav-link" data-nav="akun">Akun &amp; Backup</button>
       </nav>
@@ -247,6 +246,10 @@
     <!-- ==================== 3B. SIMULASI AKUNTANSI PERKANTORAN (BARU) ==================== -->
     <section id="view-simulasi" class="view">
       <div class="page-head">
+        <div class="pu-switcher" role="tablist" aria-label="Pilih Mode Praktik atau Usaha">
+          <button type="button" class="pu-btn active" data-nav="simulasi">🏢 Simulasi Belajar</button>
+          <button type="button" class="pu-btn" data-nav="usaha">🏪 Usaha Saya (Rp0)</button>
+        </div>
         <h2>Professional Accounting Lab</h2>
         <p id="sim-company-label">Pilih perusahaan simulasi (Jasa, Dagang Periodik, Dagang Perpetual, UMKM) — dari transaksi sampai Neraca Saldo Setelah Penutupan.</p>
         <div class="sim-field" style="max-width:420px;margin-top:10px;">
@@ -629,6 +632,10 @@
     <!-- ==================== 9. USAHA MANDIRI (BUSINESS ACCOUNTING) ==================== -->
     <section id="view-usaha" class="view">
       <div class="page-head">
+        <div class="pu-switcher" role="tablist" aria-label="Pilih Mode Praktik atau Usaha">
+          <button type="button" class="pu-btn" data-nav="simulasi">🏢 Simulasi Belajar</button>
+          <button type="button" class="pu-btn active" data-nav="usaha">🏪 Usaha Saya (Rp0)</button>
+        </div>
         <h2>Usaha Mandiri — S3RVOX Business Accounting</h2>
         <p id="um-active-badge">Buat dan kelola pembukuan usaha sendiri dari nol (saldo awal Rp0, terisolasi per usaha).</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
@@ -852,7 +859,7 @@
     </button>
     <button class="bnav-item" data-nav="simulasi" type="button">
       <span class="bnav-icon">🏢</span>
-      <span class="bnav-label">Simulasi</span>
+      <span class="bnav-label">Praktik</span>
     </button>
         <button class="bnav-item" data-nav="learning" type="button">
       <span class="bnav-icon">🎓</span>
@@ -869,10 +876,6 @@
     <button class="bnav-item" data-nav="progres" type="button">
       <span class="bnav-icon">📈</span>
       <span class="bnav-label">Progres</span>
-    </button>
-    <button class="bnav-item" data-nav="usaha" type="button">
-      <span class="bnav-icon">🏪</span>
-      <span class="bnav-label">Usaha</span>
     </button>
     <button class="bnav-item" data-nav="perpustakaan" type="button">
       <span class="bnav-icon">📂</span>

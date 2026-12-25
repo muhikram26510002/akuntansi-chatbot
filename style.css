@@ -1106,3 +1106,8 @@ html, body {
 /* V3.0 Usaha Mandiri Panels */
 .um-panel { display: none; }
 .um-panel.active { display: block; }
+
+/* V3.0.1 Switcher Praktik & Usaha (data tetap terpisah) */
+.pu-switcher { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 5px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); }
+.pu-btn { flex: 1 1 150px; padding: 10px 14px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.15s ease; }
+.pu-btn.active { background: var(--primary, #4f46e5); color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
