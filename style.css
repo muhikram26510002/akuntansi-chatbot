@@ -1102,3 +1102,7 @@ html, body {
   color: #fff;
   border-color: transparent;
 }
+
+/* V3.0 Usaha Mandiri Panels */
+.um-panel { display: none; }
+.um-panel.active { display: block; }

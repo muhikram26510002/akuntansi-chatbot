@@ -1,9 +1,24 @@
-// S3RVOX AI STIE V2.0 — Mesin Akuntansi Deterministik (Single Source of Truth)
-// Seluruh perhitungan saldo, buku besar, neraca saldo, laba rugi, ekuitas, neraca,
-// dan neraca saldo setelah penutupan berasal dari daftar transaksi yang sama.
+// S3RVOX AI STIE V3.0 — Mesin Akuntansi Deterministik (Single Source of Truth)
+// Mendukung entri sederhana ({debit, credit, amount}) maupun jurnal majemuk ({lines: [...]})
+// dengan validasi ketat Debit = Kredit, buku besar, neraca saldo, laba rugi, perubahan modal,
+// neraca, arus kas, dan neraca saldo setelah penutupan (Post-Closing Trial Balance).
 
 (function (global) {
-  const DEBIT_NORMAL_TYPES = new Set(['aset', 'beban', 'prive', 'contra_pendapatan', 'hpp']);
+  const DEBIT_NORMAL_TYPES = new Set([
+    'aset',
+    'aset_lancar',
+    'aset_tetap',
+    'beban',
+    'beban_lain',
+    'prive',
+    'contra_pendapatan',
+    'contra_utang',
+    'hpp',
+    'pembelian'
+  ]);
+
+  const ASSET_TYPES = new Set(['aset', 'aset_lancar', 'aset_tetap']);
+  const LIABILITY_TYPES = new Set(['utang', 'utang_lancar', 'utang_panjang']);
 
   function isDebitNormal(acc) {
     if (!acc) return true;
@@ -11,10 +26,96 @@
     return DEBIT_NORMAL_TYPES.has(acc.type);
   }
 
+  function isAsset(acc) {
+    return acc && ASSET_TYPES.has(acc.type);
+  }
+
+  function isLiability(acc) {
+    return acc && LIABILITY_TYPES.has(acc.type);
+  }
+
+  function isCashLike(acc) {
+    if (!acc || !isAsset(acc)) return false;
+    if (acc.isCash === true) return true;
+    const n = String(acc.name || '').toLowerCase();
+    return n.includes('kas') || n.includes('bank') || n.includes('qris') || n.includes('petty cash');
+  }
+
+  function isBankLike(acc) {
+    if (!acc || !isAsset(acc)) return false;
+    const n = String(acc.name || '').toLowerCase();
+    return n.includes('bank') || n.includes('qris');
+  }
+
+  function isInventoryLike(acc) {
+    if (!acc || !isAsset(acc)) return false;
+    return String(acc.name || '').toLowerCase().includes('persediaan');
+  }
+
+  function isReceivableLike(acc) {
+    if (!acc || !isAsset(acc)) return false;
+    return String(acc.name || '').toLowerCase().includes('piutang');
+  }
+
+  function isSuppliesLike(acc) {
+    if (!acc || !isAsset(acc)) return false;
+    return String(acc.name || '').toLowerCase().includes('perlengkapan');
+  }
+
   function formatRp(n) {
     const val = Math.round(Number(n) || 0);
     const abs = Math.abs(val).toLocaleString('id-ID');
     return val < 0 ? `-Rp${abs}` : `Rp${abs}`;
+  }
+
+  function normalizeTxLines(tx) {
+    if (Array.isArray(tx.lines) && tx.lines.length > 0) {
+      return tx.lines
+        .map((l) => ({
+          account: String(l.account || '').trim(),
+          debit: Math.max(0, Number(l.debit) || 0),
+          credit: Math.max(0, Number(l.credit) || 0)
+        }))
+        .filter((l) => l.account && (l.debit > 0 || l.credit > 0));
+    }
+    const amt = Number(tx.amount || 0);
+    if (amt <= 0 || !tx.debit || !tx.credit) return [];
+    return [
+      { account: String(tx.debit).trim(), debit: amt, credit: 0 },
+      { account: String(tx.credit).trim(), debit: 0, credit: amt }
+    ];
+  }
+
+  function validateTransaction(tx, accounts) {
+    const accMap = new Map((accounts || []).map((a) => [a.code, a]));
+    const lines = normalizeTxLines(tx);
+    if (lines.length < 2) {
+      return { valid: false, reason: 'Transaksi minimal harus memiliki 1 akun debit dan 1 akun kredit bernilai lebih dari 0.', totalDebit: 0, totalCredit: 0 };
+    }
+    let totalDebit = 0;
+    let totalCredit = 0;
+    for (const l of lines) {
+      if (!accMap.has(l.account)) {
+        return { valid: false, reason: `Kode akun "${l.account}" tidak ditemukan pada bagan akun.`, totalDebit, totalCredit };
+      }
+      if (l.debit > 0 && l.credit > 0) {
+        return { valid: false, reason: `Baris akun "${l.account}" tidak boleh mengisi debit dan kredit sekaligus.`, totalDebit, totalCredit };
+      }
+      totalDebit += l.debit;
+      totalCredit += l.credit;
+    }
+    if (Math.round(totalDebit) !== Math.round(totalCredit)) {
+      return {
+        valid: false,
+        reason: `Jurnal tidak seimbang! Total Debit ${formatRp(totalDebit)} ≠ Total Kredit ${formatRp(totalCredit)}.`,
+        totalDebit,
+        totalCredit
+      };
+    }
+    if (totalDebit <= 0) {
+      return { valid: false, reason: 'Nominal transaksi harus lebih besar dari Rp0.', totalDebit, totalCredit };
+    }
+    return { valid: true, reason: 'OK', totalDebit, totalCredit, lines };
   }
 
   function computeFullCycle(accounts, transactions, options = {}) {
@@ -35,40 +136,76 @@
     let totalJournalDebit = 0;
     let totalJournalCredit = 0;
 
-    transactions.forEach((tx) => {
-      const amount = Number(tx.amount || 0);
-      if (amount <= 0) return;
+    // Cash flow buckets (direct method approximation from cash/bank lines)
+    let cfOperasiIn = 0;
+    let cfOperasiOut = 0;
+    let cfInvestasiIn = 0;
+    let cfInvestasiOut = 0;
+    let cfPendanaanIn = 0;
+    let cfPendanaanOut = 0;
 
-      const dAcc = accMap.get(tx.debit);
-      const cAcc = accMap.get(tx.credit);
-      if (!dAcc || !cAcc) return;
+    (transactions || []).forEach((tx) => {
+      const lines = normalizeTxLines(tx);
+      if (lines.length === 0) return;
 
-      totalJournalDebit += amount;
-      totalJournalCredit += amount;
+      const hasCashLine = lines.some((l) => isCashLike(accMap.get(l.account)));
+      const nonCashLines = lines.filter((l) => !isCashLike(accMap.get(l.account)));
 
-      // Debit side
-      if (isDebitNormal(dAcc)) balances[dAcc.code] += amount;
-      else balances[dAcc.code] -= amount;
-      ledger[dAcc.code].push({
-        date: tx.date,
-        ref: tx.ref,
-        desc: tx.desc,
-        debit: amount,
-        credit: 0,
-        balance: balances[dAcc.code]
+      lines.forEach((line) => {
+        const acc = accMap.get(line.account);
+        if (!acc) return;
+
+        if (line.debit > 0) {
+          totalJournalDebit += line.debit;
+          if (isDebitNormal(acc)) balances[acc.code] += line.debit;
+          else balances[acc.code] -= line.debit;
+          ledger[acc.code].push({
+            date: tx.date,
+            ref: tx.ref,
+            desc: tx.desc,
+            debit: line.debit,
+            credit: 0,
+            balance: balances[acc.code]
+          });
+        }
+        if (line.credit > 0) {
+          totalJournalCredit += line.credit;
+          if (isDebitNormal(acc)) balances[acc.code] -= line.credit;
+          else balances[acc.code] += line.credit;
+          ledger[acc.code].push({
+            date: tx.date,
+            ref: tx.ref,
+            desc: tx.desc,
+            debit: 0,
+            credit: line.credit,
+            balance: balances[acc.code]
+          });
+        }
       });
 
-      // Credit side
-      if (isDebitNormal(cAcc)) balances[cAcc.code] -= amount;
-      else balances[cAcc.code] += amount;
-      ledger[cAcc.code].push({
-        date: tx.date,
-        ref: tx.ref,
-        desc: tx.desc,
-        debit: 0,
-        credit: amount,
-        balance: balances[cAcc.code]
-      });
+      // Classify cash flow strictly on external cash movements (ignore Kas <-> Bank internal transfers)
+      if (hasCashLine && nonCashLines.length > 0) {
+        const cashDelta = lines
+          .filter((l) => isCashLike(accMap.get(l.account)))
+          .reduce((s, l) => s + l.debit - l.credit, 0);
+        if (cashDelta !== 0) {
+          const counter = accMap.get(nonCashLines[0].account);
+          const cname = String(counter?.name || '').toLowerCase();
+          const ctype = counter?.type || '';
+          const isFinancing = ctype === 'modal' || ctype === 'prive' || (isLiability(counter) && (cname.includes('bank') || cname.includes('jangka panjang') || ctype === 'utang_panjang'));
+          const isInvesting = isAsset(counter) && (ctype === 'aset_tetap' || cname.includes('tanah') || cname.includes('bangunan') || cname.includes('kendaraan') || cname.includes('peralatan') || cname.includes('mesin'));
+          if (isFinancing) {
+            if (cashDelta > 0) cfPendanaanIn += cashDelta;
+            else cfPendanaanOut += Math.abs(cashDelta);
+          } else if (isInvesting) {
+            if (cashDelta > 0) cfInvestasiIn += cashDelta;
+            else cfInvestasiOut += Math.abs(cashDelta);
+          } else {
+            if (cashDelta > 0) cfOperasiIn += cashDelta;
+            else cfOperasiOut += Math.abs(cashDelta);
+          }
+        }
+      }
     });
 
     // Neraca Saldo (Trial Balance)
@@ -86,42 +223,53 @@
       })
       .filter((row) => row.debit !== 0 || row.credit !== 0);
 
-    // Agregasi Aset, Utang, Modal, Prive, Pendapatan, Beban
-    const sumByType = (t) =>
-      accounts.filter((a) => a.type === t).reduce((s, a) => s + (balances[a.code] || 0), 0);
+    const sumFilter = (fn) => accounts.filter(fn).reduce((s, a) => s + (balances[a.code] || 0), 0);
 
-    const kas = balances['111'] || 0;
-    const bank = balances['112'] || 0;
-    const piutang = balances['113'] || 0;
-    const asetRaw = sumByType('aset') - sumByType('contra_aset');
-    const utang = sumByType('utang');
-    const modalAwal = balances['311'] || 0;
-    const prive = balances['312'] || 0;
-    const pendapatan = sumByType('pendapatan') - sumByType('contra_pendapatan');
-    const hppRecorded = sumByType('hpp');
-    const bebanOperasional = sumByType('beban');
+    const kasTotal = sumFilter(isCashLike);
+    const kasTunai = sumFilter((a) => isCashLike(a) && !isBankLike(a));
+    const bank = sumFilter(isBankLike);
+    const piutang = sumFilter(isReceivableLike);
+    const persediaan = sumFilter(isInventoryLike);
+    const perlengkapan = sumFilter(isSuppliesLike);
 
-    let totalBeban = bebanOperasional + hppRecorded;
-    let hpp = hppRecorded;
+    const asetGross = sumFilter((a) => isAsset(a));
+    const contraAset = sumFilter((a) => a.type === 'contra_aset');
+    const asetRaw = asetGross - contraAset;
+    const utang = sumFilter((a) => isLiability(a));
+    const modalAwal = sumFilter((a) => a.type === 'modal');
+    const prive = sumFilter((a) => a.type === 'prive');
+
+    const pendapatanBruto = sumFilter((a) => a.type === 'pendapatan');
+    const contraPendapatan = sumFilter((a) => a.type === 'contra_pendapatan');
+    const pendapatan = pendapatanBruto - contraPendapatan;
+    const pendapatanLain = sumFilter((a) => a.type === 'pendapatan_lain');
+    const bebanLain = sumFilter((a) => a.type === 'beban_lain');
+
+    const hppRecorded = sumFilter((a) => a.type === 'hpp');
+    const pembelianRecorded = sumFilter((a) => a.type === 'pembelian');
+    const contraPembelian = sumFilter((a) => a.type === 'contra_pembelian');
+    const bebanOperasional = sumFilter((a) => a.type === 'beban');
+
+    let hpp = hppRecorded + Math.max(0, pembelianRecorded - contraPembelian);
     let aset = asetRaw;
 
-    // Jika metode periodik & ada input persediaan akhir manual (opsional)
     if (method === 'periodik' && options.usePeriodicInventory === true) {
-      const pembelian = balances['501'] || 0;
-      const ongkirBeli = balances['502'] || 0;
-      const returBeli = balances['503'] || 0;
-      const potBeli = balances['504'] || 0;
+      const pembelian = balances['501'] || balances['511'] || pembelianRecorded || 0;
+      const ongkirBeli = balances['502'] || balances['512'] || 0;
+      const returBeli = balances['503'] || balances['513'] || 0;
+      const potBeli = balances['504'] || balances['514'] || 0;
       const pembelianBersih = pembelian + ongkirBeli - returBeli - potBeli;
       const btud = invStart + pembelianBersih;
       hpp = btud - invEnd;
-      totalBeban = bebanOperasional + hpp;
-      // Sesuaikan nilai aset persediaan ke invEnd
-      const invCode = '114';
-      const invDelta = invEnd - (balances[invCode] || 0);
+      const invAcc = accounts.find(isInventoryLike);
+      const invDelta = invEnd - (invAcc ? (balances[invAcc.code] || 0) : 0);
       aset = asetRaw + invDelta;
     }
 
-    const labaBersih = pendapatan - totalBeban;
+    const labaKotor = pendapatan - hpp;
+    const labaOperasional = labaKotor - bebanOperasional;
+    const totalBeban = hpp + bebanOperasional + bebanLain;
+    const labaBersih = labaOperasional + pendapatanLain - bebanLain;
     const modalAkhir = modalAwal + labaBersih - prive;
     const liabilitasDanEkuitas = utang + modalAkhir;
 
@@ -130,7 +278,7 @@
     let postCloseCredit = 0;
     const postClosingTrialBalance = [];
     accounts.forEach((a) => {
-      if (['aset', 'contra_aset', 'utang'].includes(a.type)) {
+      if (isAsset(a) || a.type === 'contra_aset' || isLiability(a)) {
         const bal = balances[a.code] || 0;
         if (bal === 0) return;
         const dn = isDebitNormal(a);
@@ -149,37 +297,64 @@
       postClosingTrialBalance.push({ code: '311', name: 'Modal Akhir (Setelah Penutupan)', debit, credit });
     }
 
+    const cfOperasiNet = cfOperasiIn - cfOperasiOut;
+    const cfInvestasiNet = cfInvestasiIn - cfInvestasiOut;
+    const cfPendanaanNet = cfPendanaanIn - cfPendanaanOut;
+    const cfNetChange = cfOperasiNet + cfInvestasiNet + cfPendanaanNet;
+
     return {
       method,
       balances,
       ledger,
       trialBalance,
       postClosingTrialBalance,
+      cashFlow: {
+        operasiIn: cfOperasiIn,
+        operasiOut: cfOperasiOut,
+        operasiNet: cfOperasiNet,
+        investasiIn: cfInvestasiIn,
+        investasiOut: cfInvestasiOut,
+        investasiNet: cfInvestasiNet,
+        pendanaanIn: cfPendanaanIn,
+        pendanaanOut: cfPendanaanOut,
+        pendanaanNet: cfPendanaanNet,
+        netChange: cfNetChange,
+        endingCash: kasTotal
+      },
       totals: {
         journalDebit: totalJournalDebit,
         journalCredit: totalJournalCredit,
-        journalBalanced: totalJournalDebit === totalJournalCredit,
+        journalBalanced: Math.round(totalJournalDebit) === Math.round(totalJournalCredit),
         tbDebit,
         tbCredit,
-        tbBalanced: tbDebit === tbCredit,
+        tbBalanced: Math.round(tbDebit) === Math.round(tbCredit),
         postCloseDebit,
         postCloseCredit,
-        postCloseBalanced: postCloseDebit === postCloseCredit,
-        kas,
+        postCloseBalanced: Math.round(postCloseDebit) === Math.round(postCloseCredit),
+        kas: kasTunai,
         bank,
+        kasTotal,
         piutang,
+        persediaan,
+        perlengkapan,
         aset,
         utang,
         modalAwal,
         prive,
+        pendapatanBruto,
+        contraPendapatan,
         pendapatan,
         hpp,
+        labaKotor,
         bebanOperasional,
+        labaOperasional,
+        pendapatanLain,
+        bebanLain,
         beban: totalBeban,
         laba: labaBersih,
         modalAkhir,
         liabilitasDanEkuitas,
-        balanceSheetBalanced: aset === liabilitasDanEkuitas
+        balanceSheetBalanced: Math.round(aset) === Math.round(liabilitasDanEkuitas)
       }
     };
   }
@@ -214,22 +389,37 @@
     const accMap = new Map(accounts.map((a) => [a.code, a.name]));
     const lines = [
       toCsvRow(['Perusahaan', companyName]),
-      toCsvRow(['Tanggal', 'No. Bukti', 'Keterangan', 'Kode Debit', 'Akun Debit', 'Kode Kredit', 'Akun Kredit', 'Nominal (Rp)'])
+      toCsvRow(['Tanggal', 'No. Bukti', 'Keterangan', 'Kode Akun', 'Nama Akun', 'Debit (Rp)', 'Kredit (Rp)'])
     ];
-    transactions.forEach((t) => {
-      lines.push(toCsvRow([
-        t.date, t.ref, t.desc,
-        t.debit, accMap.get(t.debit) || t.debit,
-        t.credit, accMap.get(t.credit) || t.credit,
-        t.amount
-      ]));
+    (transactions || []).forEach((t) => {
+      const txLines = normalizeTxLines(t);
+      txLines.forEach((l, i) => {
+        lines.push(toCsvRow([
+          i === 0 ? t.date : '',
+          i === 0 ? t.ref : '',
+          i === 0 ? t.desc : '',
+          l.account,
+          accMap.get(l.account) || l.account,
+          l.debit || '',
+          l.credit || ''
+        ]));
+      });
     });
     return '\uFEFF' + lines.join('\r\n');
   }
 
   const API = {
     isDebitNormal,
+    isAsset,
+    isLiability,
+    isCashLike,
+    isBankLike,
+    isInventoryLike,
+    isReceivableLike,
+    isSuppliesLike,
     formatRp,
+    normalizeTxLines,
+    validateTransaction,
     computeFullCycle,
     calcHPPPeriodik,
     calcStraightLineDep,

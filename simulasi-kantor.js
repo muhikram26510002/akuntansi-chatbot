@@ -41,32 +41,56 @@
     },
     {
       id: 'nusantara',
-      name: 'PD Nusantara Niaga (Dagang Perpetual)',
+      name: 'PD Nusantara Niaga (Dagang Perpetual — COA Resmi Dosen)',
       method: 'perpetual',
-      storageKey: 's3rvox_simulasi_nusantara_v2',
+      storageKey: 's3rvox_simulasi_nusantara_v3',
       accounts: [
-        { code: '111', name: 'Kas', type: 'aset' },
-        { code: '112', name: 'Kas di Bank', type: 'aset' },
+        { code: '111', name: 'Kas di Bank', type: 'aset', isCash: true },
+        { code: '112', name: 'Kas Kecil', type: 'aset', isCash: true },
         { code: '113', name: 'Piutang Dagang', type: 'aset' },
-        { code: '114', name: 'Persediaan Barang Dagang', type: 'aset' },
-        { code: '121', name: 'Kendaraan', type: 'aset' },
+        { code: '114', name: 'Cadangan Kerugian Piutang', type: 'contra_aset', normal: 'kredit' },
+        { code: '115', name: 'Wesel Tagih', type: 'aset' },
+        { code: '116', name: 'Persediaan Barang Dagang', type: 'aset' },
+        { code: '117', name: 'Perlengkapan Toko', type: 'aset' },
+        { code: '118', name: 'Perlengkapan Kantor', type: 'aset' },
+        { code: '119', name: 'Asuransi Dibayar di Muka', type: 'aset' },
+        { code: '120', name: 'Sewa Dibayar di Muka', type: 'aset' },
+        { code: '131', name: 'Tanah', type: 'aset_tetap' },
+        { code: '132', name: 'Bangunan Toko & Gudang', type: 'aset_tetap' },
+        { code: '133', name: 'Akum. Peny. Bangunan', type: 'contra_aset', normal: 'kredit' },
+        { code: '134', name: 'Kendaraan Operasional', type: 'aset_tetap' },
+        { code: '135', name: 'Akum. Peny. Kendaraan', type: 'contra_aset', normal: 'kredit' },
+        { code: '136', name: 'Peralatan Toko & Kantor', type: 'aset_tetap' },
+        { code: '137', name: 'Akum. Peny. Peralatan', type: 'contra_aset', normal: 'kredit' },
         { code: '211', name: 'Utang Dagang', type: 'utang' },
-        { code: '311', name: 'Modal Pemilik', type: 'modal' },
-        { code: '312', name: 'Prive', type: 'prive' },
+        { code: '212', name: 'Wesel Bayar', type: 'utang' },
+        { code: '213', name: 'Utang Gaji & Upah', type: 'utang' },
+        { code: '214', name: 'Utang Beban Listrik & Utilitas', type: 'utang' },
+        { code: '215', name: 'Pendapatan Sewa Diterima di Muka', type: 'utang' },
+        { code: '221', name: 'Utang Bank Jangka Panjang', type: 'utang_panjang' },
+        { code: '311', name: 'Modal Tuan Hendra', type: 'modal' },
+        { code: '312', name: 'Prive Tuan Hendra', type: 'prive' },
+        { code: '313', name: 'Ikhtisar Laba Rugi', type: 'modal' },
         { code: '411', name: 'Penjualan', type: 'pendapatan' },
         { code: '412', name: 'Retur Penjualan & PH', type: 'contra_pendapatan' },
-        { code: '511', name: 'Beban Pokok Penjualan (HPP)', type: 'hpp' },
-        { code: '512', name: 'Beban Gaji', type: 'beban' },
-        { code: '513', name: 'Beban Angkut Penjualan', type: 'beban' }
+        { code: '413', name: 'Potongan Penjualan', type: 'contra_pendapatan' },
+        { code: '421', name: 'Pendapatan Sewa Gudang', type: 'pendapatan_lain' },
+        { code: '422', name: 'Pendapatan Bunga', type: 'pendapatan_lain' },
+        { code: '511', name: 'Beban Pokok Penjualan', type: 'hpp' },
+        { code: '611', name: 'Beban Gaji & Upah Penjualan', type: 'beban' },
+        { code: '612', name: 'Beban Angkut Penjualan (Freight-Out)', type: 'beban' },
+        { code: '621', name: 'Beban Listrik & Utilitas', type: 'beban' },
+        { code: '631', name: 'Beban Penyusutan', type: 'beban' }
       ],
       defaultTx: [
-        { id: 'n1', date: '2026-12-01', ref: 'BKM-01', desc: 'Modal awal setoran bank', debit: '112', credit: '311', amount: 150000000 },
-        { id: 'n2', date: '2026-12-02', ref: 'INV-01', desc: 'Beli barang dagang kredit + ongkir FOB Shipping Point', debit: '114', credit: '211', amount: 46250000 },
+        { id: 'n1', date: '2026-12-01', ref: 'BKM-01', desc: 'Modal awal Tuan Hendra setoran bank', debit: '111', credit: '311', amount: 150000000 },
+        { id: 'n2', date: '2026-12-02', ref: 'INV-01', desc: 'Beli barang dagang kredit + Freight-In (FOB Shipping Point)', debit: '116', credit: '211', amount: 46250000 },
         { id: 'n3', date: '2026-12-04', ref: 'FJ-01', desc: 'Penjualan kredit CV Pelita Jaya (harga jual)', debit: '113', credit: '411', amount: 64000000 },
-        { id: 'n4', date: '2026-12-04', ref: 'FJ-01B', desc: 'Pengakuan HPP penjualan CV Pelita Jaya (perpetual)', debit: '511', credit: '114', amount: 38400000 },
-        { id: 'n5', date: '2026-12-04', ref: 'BKK-01', desc: 'Beban angkut penjualan (FOB Destination)', debit: '513', credit: '112', amount: 950000 },
+        { id: 'n4', date: '2026-12-04', ref: 'FJ-01B', desc: 'Pengakuan Beban Pokok Penjualan (COGS) metode perpetual', debit: '511', credit: '116', amount: 38400000 },
+        { id: 'n5', date: '2026-12-04', ref: 'BKK-01', desc: 'Beban angkut penjualan (Freight-Out / FOB Destination)', debit: '612', credit: '111', amount: 950000 },
         { id: 'n6', date: '2026-12-08', ref: 'NK-01', desc: 'Retur penjualan CV Pelita Jaya (harga jual)', debit: '412', credit: '113', amount: 4000000 },
-        { id: 'n7', date: '2026-12-08', ref: 'NK-01B', desc: 'Pengembalian barang layak jual ke gudang (HPP)', debit: '114', credit: '511', amount: 2400000 }
+        { id: 'n7', date: '2026-12-08', ref: 'NK-01B', desc: 'Pengembalian barang layak jual ke gudang (COGS)', debit: '116', credit: '511', amount: 2400000 },
+        { id: 'n8', date: '2026-12-31', ref: 'AJP-01', desc: 'Selisih persediaan (Inventory Shrinkage: buku − fisik)', debit: '511', credit: '116', amount: 1590000 }
       ]
     },
     {
@@ -295,7 +319,7 @@
       pnl.innerHTML = `
         <div class="sim-table-wrap"><table class="sim-table">
           <tr><td>Total Pendapatan Bersih</td><td class="sim-num"><strong>${rp(b.pendapatan)}</strong></td></tr>
-          <tr><td>Harga Pokok Penjualan (HPP)</td><td class="sim-num">(${rp(b.hpp)})</td></tr>
+          <tr><td>${comp.method === 'perpetual' ? 'Beban Pokok Penjualan (COGS)' : 'Harga Pokok Penjualan (HPP)'}</td><td class="sim-num">(${rp(b.hpp)})</td></tr>
           <tr><td>Beban Operasional</td><td class="sim-num">(${rp(b.bebanOperasional)})</td></tr>
           <tr><th>${b.laba >= 0 ? 'LABA BERSIH' : 'RUGI BERSIH'}</th><th class="sim-num">${rp(b.laba)}</th></tr>
         </table></div>`;

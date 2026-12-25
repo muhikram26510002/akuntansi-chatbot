@@ -199,6 +199,9 @@
       's3rvox_uas_progress_v2',
       's3rvox_simulasi_celebes_v1',
       's3rvox_simulasi_nusantara_v2',
+      's3rvox_simulasi_nusantara_v3',
+      's3rvox_usaha_mandiri_v1',
+      's3rvox_perpustakaan_dosen_v1',
       's3rvox_simulasi_rini_v2',
       's3rvox_simulasi_studio_v2',
       'akuntansi_ai_chat_history',
@@ -212,7 +215,7 @@
       const val = localStorage.getItem(k);
       if (val !== null) data[k] = val;
     });
-    const payload = { app: 'S3RVOX AI STIE V2.0', exportedAt: new Date().toISOString(), data };
+    const payload = { app: 'S3RVOX AI STIE V3.0', exportedAt: new Date().toISOString(), data };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

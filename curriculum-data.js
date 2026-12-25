@@ -1,5 +1,4 @@
-// S3RVOX AI STIE V2.0 — Single Source of Truth Kurikulum Lengkap
-// 7 Mata Kuliah / Track | 35 Bab Lengkap (16 Elemen Wajib per Bab)
+// S3RVOX AI STIE V3.0 — Kurikulum Terpadu 7 Mata Kuliah, 35 Bab (Sinkron 5 PDF Dosen)
 window.S3RVOX_CURRICULUM = [
   {
     "id": "PA",
@@ -469,11 +468,11 @@ window.S3RVOX_CURRICULUM = [
         "title": "1. Karakteristik & Akun Khusus Perusahaan Dagang",
         "description": "Memahami aktivitas membeli barang jadi lalu menjualnya kembali tanpa mengubah bentuk.",
         "goal": "Mengidentifikasi seluruh akun pembeda antara perusahaan jasa dan dagang.",
-        "concept": "Sumber pendapatan utama perusahaan dagang adalah Penjualan Barang Dagang dengan biaya pokok HPP.",
+        "concept": "Sumber pendapatan utama perusahaan dagang adalah Penjualan Barang Dagang dengan biaya pokok HPP.\n\nCatatan Penting Penamaan Akun (Sesuai PDF Dosen): Pada Metode Fisik/Periodik digunakan istilah Harga Pokok Penjualan (HPP) yang dihitung di akhir periode. Pada Metode Perpetual digunakan akun resmi 511 Beban Pokok Penjualan (Cost of Goods Sold / COGS) setiap kali terjadi penjualan dan retur penjualan.",
         "theory": "Berbeda dari usaha jasa, perusahaan dagang menyimpan Persediaan Barang Dagang. Akun khusus yang muncul meliputi Pembelian, Retur Pembelian & Pengurangan Harga, Potongan Pembelian, Beban Angkut Pembelian, Penjualan, Retur Penjualan & PH, Potongan Penjualan, Beban Angkut Penjualan, dan HPP.",
         "terms": [
-          "Rabat: diskon dagang langsung yang mengurangi harga faktur.",
-          "Potongan Tunai: diskon pelunasan cepat seperti 2/10, n/30."
+          "Rabat: diskon dagang langsung yang mengurangi harga faktur.,Potongan Tunai: diskon pelunasan cepat seperti 2/10, n/30.",
+          "Istilah Resmi PDF Dosen: Retur Pembelian & PH (Purchase Returns and Allowances), Potongan Pembelian (Purchase Discounts), Beban Angkut Pembelian (Freight-In), Retur Penjualan & PH (Sales Returns and Allowances), Potongan Penjualan (Sales Discounts), Beban Angkut Penjualan (Freight-Out), Barang Tersedia untuk Dijual (Cost of Goods Available for Sale), Ikhtisar Laba Rugi (Income Summary), Neraca Saldo Setelah Penutupan (Post-Closing Trial Balance)."
         ],
         "formulas": [
           "Laba Kotor = Penjualan Bersih − HPP"
@@ -501,8 +500,8 @@ window.S3RVOX_CURRICULUM = [
         "concept": "Ongkir masuk (FOB Shipping Point) menambah biaya barang, ongkir keluar (FOB Destination) menjadi beban penjualan.",
         "theory": "Retur dan pengurangan harga terjadi saat barang rusak atau tidak sesuai pesanan. Potongan tunai (misal 2/10, n/30) HANYA dihitung dari harga barang bersih setelah dikurangi rabat dan retur — TIDAK termasuk ongkos kirim yang ditalangi penjual.",
         "terms": [
-          "FOB Shipping Point: kepemilikan & ongkir berpindah ke pembeli di gudang penjual.",
-          "FOB Destination: ongkir ditanggung penjual sampai barang tiba di gudang pembeli."
+          "FOB Shipping Point: kepemilikan & ongkir berpindah ke pembeli di gudang penjual.,FOB Destination: ongkir ditanggung penjual sampai barang tiba di gudang pembeli.",
+          "Beban Angkut Pembelian (Freight-In / FOB Shipping Point) menambah harga pokok pembelian; Beban Angkut Penjualan (Freight-Out / FOB Destination) dicatat sebagai beban operasional penjualan."
         ],
         "formulas": [
           "Potongan = % Diskon × (Faktur Barang − Rabat − Retur)"
@@ -535,9 +534,11 @@ window.S3RVOX_CURRICULUM = [
           "Stock Opname: perhitungan fisik stok barang di gudang akhir periode."
         ],
         "formulas": [
-          "Pembelian Bersih = Pembelian + Beban Angkut Pembelian − Retur Pembelian − Potongan Pembelian",
-          "BTUD = Persediaan Awal + Pembelian Bersih",
-          "HPP = BTUD − Persediaan Akhir"
+          "Pembelian Bersih = Pembelian + Beban Angkut Pembelian − Retur Pembelian − Potongan Pembelian,BTUD = Persediaan Awal + Pembelian Bersih,HPP = BTUD − Persediaan Akhir",
+          "Rumus Resmi PDF Dosen:",
+          "• Pembelian Bersih = Pembelian + Beban Angkut Pembelian (Freight-In) − Retur Pembelian & PH (Purchase Returns and Allowances) − Potongan Pembelian (Purchase Discounts)",
+          "• Barang Tersedia untuk Dijual (Cost of Goods Available for Sale) = Persediaan Awal + Pembelian Bersih",
+          "• HPP (Metode Fisik) = Barang Tersedia untuk Dijual − Persediaan Akhir"
         ],
         "caseExample": "Pers. Awal Rp95jt, Pembelian Rp75,4jt, Ongkir Beli Rp1,25jt, Retur Rp3jt, Pot. Beli Rp1,26jt, Pers. Akhir Rp108,5jt.",
         "solutionSteps": [
@@ -602,11 +603,15 @@ window.S3RVOX_CURRICULUM = [
           "Akun Sementara Dagang: Pembelian, Retur Pembelian, Potongan Pembelian, Beban Angkut Pembelian."
         ],
         "formulas": [],
-        "caseExample": "PD Nusantara Niaga membeli kredit Rp45.000.000 (3/10, n/30) FOB Shipping Point + ongkir Rp1.250.000.",
+        "caseExample": "PD Nusantara Niaga membeli kredit Rp45.000.000 (3/10, n/30) FOB Shipping Point + ongkir Rp1.250.000.\n\nILUSTRASI MODUL DOSEN — UD Nusantara (Metode Fisik / Periodik):\n• 2 Des 2026: Pembelian barang dagang kredit dari PT Sentosa Rp10.000.000 (syarat 2/10, n/30).\n• 4 Des 2026: Membayar Beban Angkut Pembelian (Freight-In) tunai Rp500.000.\n• 6 Des 2026: Retur barang rusak ke PT Sentosa Rp1.000.000 (Purchase Returns and Allowances).\n• 11 Des 2026: Melunasi utang ke PT Sentosa dalam masa potongan 2% (Purchase Discounts).",
         "solutionSteps": [
-          "1. D: Pembelian Rp45.000.000.",
-          "2. D: Beban Angkut Pembelian Rp1.250.000.",
-          "3. K: Utang Dagang Rp46.250.000."
+          "1. D: Pembelian Rp45.000.000.,2. D: Beban Angkut Pembelian Rp1.250.000.,3. K: Utang Dagang Rp46.250.000.",
+          "Pembahasan Langkah demi Langkah UD Nusantara (Pembelian):",
+          "1) 2 Des: (D) Pembelian Rp10.000.000 | (K) Utang Dagang (PT Sentosa) Rp10.000.000",
+          "2) 4 Des: (D) Beban Angkut Pembelian (Freight-In) Rp500.000 | (K) Kas Rp500.000",
+          "3) 6 Des: (D) Utang Dagang (PT Sentosa) Rp1.000.000 | (K) Retur Pembelian & PH Rp1.000.000",
+          "4) 11 Des (Sisa utang Rp9.000.000 × 2% = Rp180.000): (D) Utang Dagang Rp9.000.000 | (K) Potongan Pembelian Rp180.000 & Kas Rp8.820.000.",
+          "Pembelian Bersih = 10.000.000 + 500.000 − 1.000.000 − 180.000 = Rp9.320.000."
         ],
         "commonMistakes": [
           "Mendebit Persediaan Barang Dagang pada metode fisik."
@@ -631,11 +636,14 @@ window.S3RVOX_CURRICULUM = [
         "formulas": [
           "Kas Diterima = (Piutang − Retur) − Potongan Penjualan"
         ],
-        "caseExample": "CV Pelita Jaya (4 Des): Jual Rp64.000.000 (2/10, n/30), retur 8 Des Rp4.000.000, lunas 12 Des.",
+        "caseExample": "CV Pelita Jaya (4 Des): Jual Rp64.000.000 (2/10, n/30), retur 8 Des Rp4.000.000, lunas 12 Des.\n\nILUSTRASI MODUL DOSEN — UD Nusantara (Sisi Penjualan, Metode Fisik):\n• 18 Des 2026: Penjualan barang dagang kredit ke Toko Maju Rp15.000.000 (syarat 2/10, n/30).\n• 20 Des 2026: Retur penjualan dari Toko Maju Rp1.500.000 (Sales Returns and Allowances).\n• 28 Des 2026: Penerimaan pelunasan dari Toko Maju dalam masa potongan 2% (Sales Discounts).",
         "solutionSteps": [
-          "1. Piutang bersih = Rp64.000.000 − Rp4.000.000 = Rp60.000.000.",
-          "2. Potongan 2% = Rp1.200.000.",
-          "3. Jurnal 12 Des: D: Kas Rp58.800.000, D: Potongan Penjualan Rp1.200.000 | K: Piutang Dagang Rp60.000.000."
+          "1. Piutang bersih = Rp64.000.000 − Rp4.000.000 = Rp60.000.000.,2. Potongan 2% = Rp1.200.000.,3. Jurnal 12 Des: D: Kas Rp58.800.000, D: Potongan Penjualan Rp1.200.000 | K: Piutang Dagang Rp60.000.000.",
+          "Pembahasan Langkah demi Langkah UD Nusantara (Penjualan):",
+          "1) 18 Des: (D) Piutang Dagang (Toko Maju) Rp15.000.000 | (K) Penjualan Rp15.000.000 (tidak ada jurnal HPP pada metode fisik).",
+          "2) 20 Des: (D) Retur Penjualan & PH Rp1.500.000 | (K) Piutang Dagang (Toko Maju) Rp1.500.000",
+          "3) 28 Des (Sisa piutang Rp13.500.000 × 2% = Rp270.000): (D) Kas Rp13.230.000 & Potongan Penjualan Rp270.000 | (K) Piutang Dagang Rp13.500.000.",
+          "Penjualan Bersih = 15.000.000 − 1.500.000 − 270.000 = Rp13.230.000."
         ],
         "commonMistakes": [
           "Ikut menjurnal HPP saat terjadi penjualan di metode fisik."
@@ -652,15 +660,23 @@ window.S3RVOX_CURRICULUM = [
         "title": "3. Penyesuaian Persediaan & Pos Akhir Periode (Pendekatan Ikhtisar L/R)",
         "description": "Menyesuaikan persediaan awal/akhir serta CKP, penyusutan, dan akrual PD Nusantara Niaga.",
         "goal": "Mampu menulis jurnal penyesuaian persediaan akhir periode metode fisik.",
-        "concept": "Pendekatan Ikhtisar L/R menutup persediaan awal lalu memunculkan persediaan akhir hasil stock opname.",
+        "concept": "Pendekatan Ikhtisar L/R menutup persediaan awal lalu memunculkan persediaan akhir hasil stock opname.\n\nDUA PENDEKATAN PENYESUAIAN PERSEDIAAN METODE FISIK (Bagian 6A & 6B PDF Dosen):\n(A) Pendekatan Ikhtisar Laba Rugi (Income Summary): memindahkan persediaan awal & akhir langsung melalui akun 313 Ikhtisar Laba Rugi.\n(B) Pendekatan Harga Pokok Penjualan (Cost of Goods Sold): mengumpulkan Persediaan Awal, Pembelian, Beban Angkut Pembelian, Retur Pembelian, Potongan Pembelian, dan Persediaan Akhir ke dalam satu akun HPP sehingga saldo akun HPP otomatis mencerminkan nilai HPP periode tersebut.",
         "theory": "Dua jurnal wajib persediaan di metode fisik (pendekatan Ikhtisar L/R): (1) D: Ikhtisar L/R | K: Persediaan (nilai awal); (2) D: Persediaan | K: Ikhtisar L/R (nilai akhir). Selain itu, tetap sesuaikan CKP piutang, pemakaian perlengkapan, sewa/asuransi dibayar di muka, penyusutan aset tetap, dan beban yang masih harus dibayar.",
         "terms": [
           "CKP: Cadangan Kerugian Piutang (akun kontra piutang)."
         ],
         "formulas": [
-          "Penyesuaian CKP = Target CKP − Saldo Awal CKP (Kredit)"
+          "Penyesuaian CKP = Target CKP − Saldo Awal CKP (Kredit)",
+          "Tabel Jurnal Penyesuaian Pendekatan HPP (Cost of Goods Sold):",
+          "1. Menutup Persediaan Awal: (D) Harga Pokok Penjualan | (K) Persediaan Barang Dagang (awal)",
+          "2. Menutup Pembelian: (D) Harga Pokok Penjualan | (K) Pembelian",
+          "3. Menutup Beban Angkut Pembelian (Freight-In): (D) Harga Pokok Penjualan | (K) Beban Angkut Pembelian",
+          "4. Menutup Retur Pembelian & PH: (D) Retur Pembelian & PH | (K) Harga Pokok Penjualan",
+          "5. Menutup Potongan Pembelian: (D) Potongan Pembelian | (K) Harga Pokok Penjualan",
+          "6. Mencatat Persediaan Akhir: (D) Persediaan Barang Dagang (akhir) | (K) Harga Pokok Penjualan",
+          "Saldo Akhir Akun HPP = (1)+(2)+(3) − (4) − (5) − (6)."
         ],
-        "caseExample": "PD Nusantara Niaga (31 Des 2026): Pers. Awal Rp95.000.000, Pers. Akhir Rp108.500.000. Piutang Rp92jt, target CKP 5%, saldo awal CKP (K) Rp2,4jt.",
+        "caseExample": "PD Nusantara Niaga (31 Des 2026): Pers. Awal Rp95.000.000, Pers. Akhir Rp108.500.000. Piutang Rp92jt, target CKP 5%, saldo awal CKP (K) Rp2,4jt.\n\nPERBANDINGAN PD NUSANTARA NIAGA (Fisik, Des 2026) — Pendekatan Ikhtisar L/R vs Pendekatan HPP:\nData: Pers. Awal Rp95.000.000 | Pembelian Rp75.400.000 | Beban Angkut Beli Rp1.250.000 | Retur Beli Rp3.000.000 | Potongan Beli Rp1.260.000 | Pers. Akhir Rp108.500.000.\n• Pendekatan HPP: Debit HPP = 95.000.000 + 75.400.000 + 1.250.000 = Rp171.650.000; Kredit HPP = 3.000.000 + 1.260.000 + 108.500.000 = Rp112.760.000 -> Saldo Debit HPP = Rp58.890.000.\n• Pendekatan Ikhtisar L/R: Jurnal penyesuaian hanya memindahkan Pers. Awal (Rp95.000.000) & Pers. Akhir (Rp108.500.000) ke 313 Ikhtisar Laba Rugi, sedangkan akun pembelian ditutup saat jurnal penutup. Hasil HPP akhirnya IDENTIK: Rp58.890.000.",
         "solutionSteps": [
           "1. Tutup awal: D: Ikhtisar L/R Rp95.000.000 | K: Persediaan Rp95.000.000.",
           "2. Munculkan akhir: D: Persediaan Rp108.500.000 | K: Ikhtisar L/R Rp108.500.000.",
@@ -672,7 +688,7 @@ window.S3RVOX_CURRICULUM = [
         "exercise": "Jika saldo awal CKP ternyata bersaldo Debit Rp500.000 dan target akhir Rp4.600.000, berapa penyesuaiannya?",
         "answerKey": "Rp5.100.000 (4.600.000 + 500.000).",
         "explanation": "Karena saldo awal berada di sisi berlawanan (Debit), perlu ditambah agar mencapai saldo Kredit Rp4.600.000.",
-        "summary": "Dua jurnal penyesuaian persediaan wajib muncul di akhir periode metode fisik.",
+        "summary": "Dua jurnal penyesuaian persediaan wajib muncul di akhir periode metode fisik.\n\nKesimpulan Perbandingan: Baik pendekatan Ikhtisar Laba Rugi (Income Summary) maupun pendekatan Harga Pokok Penjualan (Cost of Goods Sold) menghasilkan nilai Persediaan Akhir, HPP (Rp58.890.000 pada PD Nusantara Niaga), dan Laba Bersih (Rp28.960.000) yang sama persis. Perbedaannya hanya terletak pada tempat penampungan akun penyesuaian di Neraca Lajur.",
         "checkQuestion": "Apa alternatif pendekatan lain selain Ikhtisar Laba Rugi untuk penyesuaian persediaan?"
       },
       {
@@ -722,14 +738,18 @@ window.S3RVOX_CURRICULUM = [
         "concept": "Metode perpetual tidak mengenal akun Pembelian, Retur Pembelian, Potongan Pembelian, maupun Beban Angkut Pembelian.",
         "theory": "Setiap transaksi yang menambah nilai barang (pembelian & ongkir FOB Shipping Point) langsung mendebit Persediaan Barang Dagang. Setiap transaksi yang mengurangi nilai barang (retur & potongan pembelian) langsung mengkredit Persediaan Barang Dagang. Perusahaan memelihara Kartu Persediaan (Stock Card) untuk memantau saldo unit dan nilai kapan saja.",
         "terms": [
-          "Kartu Persediaan: buku pembantu yang mencatat masuk, keluar, dan saldo tiap jenis barang."
+          "Kartu Persediaan: buku pembantu yang mencatat masuk, keluar, dan saldo tiap jenis barang.",
+          "Istilah Resmi PDF Dosen Perpetual: Perpetual Inventory System, Merchandise Inventory (116 Persediaan Barang Dagang), Cost of Goods Sold / COGS (511 Beban Pokok Penjualan), Stock Card (Kartu Persediaan), Moving Average (Rata-rata Bergerak), Inventory Shrinkage (Selisih/Penyusutan Persediaan)."
         ],
         "formulas": [],
-        "caseExample": "PD Nusantara Niaga membeli kredit Rp45.000.000 + ongkir Rp1.250.000 (2 Des), lalu retur Rp3.000.000 dan diskon Rp1.260.000.",
+        "caseExample": "PD Nusantara Niaga membeli kredit Rp45.000.000 + ongkir Rp1.250.000 (2 Des), lalu retur Rp3.000.000 dan diskon Rp1.260.000.\n\nILUSTRASI MODUL DOSEN — PT Andalas Jaya (Sisi Pembelian, Metode Perpetual):\n• 3 Des 2026: Beli barang dagang kredit dari CV Makmur Rp20.000.000 (syarat 2/10, n/30).\n• 5 Des 2026: Retur barang ke CV Makmur Rp2.000.000.\n• 12 Des 2026: Lunasi utang ke CV Makmur dalam masa potongan 2%.",
         "solutionSteps": [
-          "1. Beli + ongkir: D: Persediaan Barang Dagang Rp46.250.000 | K: Utang Dagang Rp46.250.000.",
-          "2. Retur: D: Utang Dagang Rp3.000.000 | K: Persediaan Barang Dagang Rp3.000.000.",
-          "3. Diskon: bagian diskon Rp1.260.000 mengkredit Persediaan Barang Dagang."
+          "1. Beli + ongkir: D: Persediaan Barang Dagang Rp46.250.000 | K: Utang Dagang Rp46.250.000.,2. Retur: D: Utang Dagang Rp3.000.000 | K: Persediaan Barang Dagang Rp3.000.000.,3. Diskon: bagian diskon Rp1.260.000 mengkredit Persediaan Barang Dagang.",
+          "Pembahasan Langkah demi Langkah PT Andalas Jaya (Pembelian Perpetual):",
+          "1) 3 Des: (D) Persediaan Barang Dagang (116) Rp20.000.000 | (K) Utang Dagang (211) Rp20.000.000",
+          "2) 5 Des: (D) Utang Dagang (211) Rp2.000.000 | (K) Persediaan Barang Dagang (116) Rp2.000.000",
+          "3) 12 Des (Sisa utang Rp18.000.000 × 2% = Rp360.000): (D) Utang Dagang Rp18.000.000 | (K) Persediaan Barang Dagang (116) Rp360.000 & Kas di Bank (111) Rp17.640.000.",
+          "Catatan: Retur dan potongan pembelian langsung mengurangi saldo Persediaan Barang Dagang, bukan akun terpisah!"
         ],
         "commonMistakes": [
           "Membuat akun Pembelian saat mengerjakan soal metode perpetual."
@@ -752,10 +772,17 @@ window.S3RVOX_CURRICULUM = [
           "BPP/HPP: Beban Pokok Penjualan / Harga Pokok Penjualan."
         ],
         "formulas": [],
-        "caseExample": "CV Pelita Jaya (4 Des): Jual Rp64jt (HPP Rp38,4jt). Retur 8 Des: Rp4jt (HPP Rp2,4jt).",
+        "caseExample": "CV Pelita Jaya (4 Des): Jual Rp64jt (HPP Rp38,4jt). Retur 8 Des: Rp4jt (HPP Rp2,4jt).\n\nILUSTRASI MODUL DOSEN — PT Andalas Jaya (Sisi Penjualan, Metode Perpetual):\n• 19 Des 2026: Penjualan kredit ke Toko Bahagia Rp18.000.000 (syarat 2/10, n/30) dengan harga pokok (COGS) Rp11.000.000.\n• 22 Des 2026: Retur penjualan dari Toko Bahagia Rp1.800.000 (harga pokok barang layak jual Rp1.100.000).\n• 30 Des 2026: Pelunasan dari Toko Bahagia (lewat masa potongan 10 hari).",
         "solutionSteps": [
-          "1. Saat jual: (a) D: Piutang Rp64jt | K: Penjualan Rp64jt; (b) D: HPP Rp38,4jt | K: Persediaan Rp38,4jt.",
-          "2. Saat retur: (a) D: Retur Penjualan Rp4jt | K: Piutang Rp4jt; (b) D: Persediaan Rp2,4jt | K: HPP Rp2,4jt."
+          "1. Saat jual: (a) D: Piutang Rp64jt | K: Penjualan Rp64jt; (b) D: HPP Rp38,4jt | K: Persediaan Rp38,4jt.,2. Saat retur: (a) D: Retur Penjualan Rp4jt | K: Piutang Rp4jt; (b) D: Persediaan Rp2,4jt | K: HPP Rp2,4jt.",
+          "Pembahasan Langkah demi Langkah PT Andalas Jaya (Penjualan Perpetual):",
+          "1) 19 Des (Jurnal Ganda):",
+          "a) (D) Piutang Dagang Rp18.000.000 | (K) Penjualan Rp18.000.000",
+          "b) (D) Beban Pokok Penjualan (511) Rp11.000.000 | (K) Persediaan Barang Dagang (116) Rp11.000.000",
+          "2) 22 Des (Jurnal Ganda):",
+          "a) (D) Retur Penjualan & PH Rp1.800.000 | (K) Piutang Dagang Rp1.800.000",
+          "b) (D) Persediaan Barang Dagang (116) Rp1.100.000 | (K) Beban Pokok Penjualan (511) Rp1.100.000",
+          "3) 30 Des: (D) Kas di Bank Rp16.200.000 | (K) Piutang Dagang Rp16.200.000 (tidak dapat potongan karena lewat 10 hari)."
         ],
         "commonMistakes": [
           "Lupa mencatat jurnal pengembalian HPP saat barang retur dikembalikan ke gudang."
@@ -780,7 +807,7 @@ window.S3RVOX_CURRICULUM = [
         "formulas": [
           "Selisih = Saldo Fisik − Saldo Buku"
         ],
-        "caseExample": "Saldo buku persediaan PD Nusantara Niaga Rp77.090.000; hasil stock opname fisik Rp75.500.000.",
+        "caseExample": "Saldo buku persediaan PD Nusantara Niaga Rp77.090.000; hasil stock opname fisik Rp75.500.000.\n\nSelisih Persediaan (Inventory Shrinkage) PD Nusantara Niaga (PDF Perpetual):\nSaldo buku akun 116 Persediaan Barang Dagang = Rp77.090.000\nHasil stock opname fisik gudang = Rp75.500.000\nSelisih (Inventory Shrinkage) = Rp1.590.000\nJurnal Penyesuaian: (D) Beban Pokok Penjualan (511) Rp1.590.000 | (K) Persediaan Barang Dagang (116) Rp1.590.000.",
         "solutionSteps": [
           "1. Selisih = Rp75.500.000 − Rp77.090.000 = −Rp1.590.000 (kurang).",
           "2. Jurnal: D: HPP Rp1.590.000 | K: Persediaan Barang Dagang Rp1.590.000."
@@ -804,7 +831,7 @@ window.S3RVOX_CURRICULUM = [
         "theory": "1) Pembelian: Periodik D: Pembelian | Perpetual D: Persediaan. 2) Ongkir Masuk: Periodik D: Beban Angkut Pembelian | Perpetual D: Persediaan. 3) Diskon Beli: Periodik K: Potongan Pembelian | Perpetual K: Persediaan. 4) Penjualan: Periodik 1 jurnal | Perpetual 2 jurnal (+ HPP). 5) Akhir periode: Periodik tutup awal & munculkan akhir | Perpetual sesuaikan selisih fisik.",
         "terms": [],
         "formulas": [],
-        "caseExample": "Periksa apakah transaksi diskon Rp1.260.000 memengaruhi akun yang sama?",
+        "caseExample": "Periksa apakah transaksi diskon Rp1.260.000 memengaruhi akun yang sama?\n\nRINGKASAN HASIL AKHIR RESMI PD NUSANTARA NIAGA (DESEMBER 2026):\n\n[METODE FISIK / PERIODIK]\n• Penjualan Bersih: Rp149.300.000\n• Harga Pokok Penjualan (HPP): Rp58.890.000\n• Laba Kotor: Rp90.410.000\n• Total Beban Operasional: Rp62.800.000\n• Laba Operasional: Rp27.610.000 | Pend. di Luar Usaha Neto: Rp1.350.000\n• Laba Bersih: Rp28.960.000\n• Modal Akhir: Rp922.260.000 | Total Aset (= Liabilitas + Ekuitas): Rp1.137.010.000\n• Total Jurnal Umum: Rp501.500.000 | Total Penyesuaian: Rp235.550.000 | Neraca Saldo: Rp1.372.960.000 | NSD: Rp1.493.610.000 | Jurnal Penutup: Rp344.720.000\n\n[METODE PERPETUAL]\n• Penjualan Bersih: Rp149.300.000\n• Beban Pokok Penjualan (511): Rp91.890.000\n• Laba Kotor: Rp57.410.000\n• Total Beban Operasional: Rp62.800.000\n• Rugi Operasional: (Rp5.390.000) | Pend. di Luar Usaha Neto: Rp1.350.000\n• Rugi Bersih: (Rp4.040.000)\n• Modal Akhir: Rp889.260.000 | Total Aset (= Liabilitas + Ekuitas): Rp1.104.010.000\n• Total Jurnal Umum: Rp650.500.000 | Total Penyesuaian: Rp33.640.000 | Neraca Saldo: Rp1.368.700.000 | NSD: Rp1.377.150.000 | Jurnal Penutup: Rp330.780.000",
         "solutionSteps": [
           "1. Periodik → mengkredit Potongan Pembelian.",
           "2. Perpetual → mengkredit Persediaan Barang Dagang."
@@ -814,7 +841,7 @@ window.S3RVOX_CURRICULUM = [
         ],
         "exercise": "Berapa jurnal yang dibuat saat menjual barang secara tunai pada metode perpetual?",
         "answerKey": "2 jurnal (harga jual dan HPP).",
-        "explanation": "Jurnal 1: Kas pada Penjualan; Jurnal 2: HPP pada Persediaan.",
+        "explanation": "Jurnal 1: Kas pada Penjualan; Jurnal 2: HPP pada Persediaan.\n\nMengapa hasil akhir PD Nusantara Niaga berbeda antara PDF Fisik dan PDF Perpetual?\n1) Total Jurnal Umum perpetual lebih besar (Rp650.500.000 vs Rp501.500.000) karena setiap penjualan & retur penjualan di metode perpetual membuat jurnal ganda (mencatat Beban Pokok Penjualan & Persediaan).\n2) Pada soal/jawaban resmi dosen, nilai Persediaan Akhir di metode fisik adalah Rp108.500.000 (HPP Rp58.890.000 -> Laba Bersih Rp28.960.000), sedangkan di metode perpetual hasil stock opname fisik adalah Rp75.500.000 setelah selisih persediaan (Inventory Shrinkage) Rp1.590.000 (BPP Rp91.890.000 -> Rugi Bersih Rp4.040.000).\n3) Selisih persediaan akhir sebesar Rp33.000.000 (108.500.000 − 75.500.000) secara matematis tepat sama dengan selisih Laba/Rugi Bersih (+28.960.000 − (−4.040.000) = Rp33.000.000), selisih Modal Akhir (922.260.000 − 889.260.000 = Rp33.000.000), dan selisih Total Aset (1.137.010.000 − 1.104.010.000 = Rp33.000.000).",
         "summary": "Selalu baca instruksi soal di awal untuk memastikan metode yang diminta.",
         "checkQuestion": "Apakah akun HPP ditutup ke Ikhtisar L/R pada jurnal penutup perpetual?"
       }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S3RVOX AI STIE — Platform Pembelajaran Akuntansi V2.0</title>
+  <title>S3RVOX AI STIE V3.0 — Akademik, UAS &amp; Usaha Mandiri</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -43,7 +43,9 @@
         <button class="nav-link" data-nav="latihan">Latihan</button>
         <button class="nav-link" data-nav="karier">Karier</button>
         <button class="nav-link" data-nav="progres">Progres</button>
-        <button class="nav-link" data-nav="akun">Akun &amp; Sertifikat</button>
+        <button class="nav-link" data-nav="usaha">Usaha Mandiri</button>
+        <button class="nav-link" data-nav="perpustakaan">Perpustakaan Dosen</button>
+        <button class="nav-link" data-nav="akun">Akun &amp; Backup</button>
       </nav>
 
       <div class="topbar-actions">
@@ -623,6 +625,215 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== 9. USAHA MANDIRI (BUSINESS ACCOUNTING) ==================== -->
+    <section id="view-usaha" class="view">
+      <div class="page-head">
+        <h2>Usaha Mandiri — S3RVOX Business Accounting</h2>
+        <p id="um-active-badge">Buat dan kelola pembukuan usaha sendiri dari nol (saldo awal Rp0, terisolasi per usaha).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" data-um-open-create>+ Buat Usaha Baru</button>
+          <select id="um-biz-select" aria-label="Pilih Usaha Aktif" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:100%;"></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="sim-subtab active" data-um-mode="pemula">Mode Pemula (Belajar)</button>
+          <button type="button" class="sim-subtab" data-um-mode="profesional">Mode Profesional</button>
+        </div>
+      </div>
+
+      <!-- Form Buat Usaha Baru -->
+      <div id="um-create-card" class="sim-card" hidden>
+        <h3>Buat Usaha Baru (Seluruh Saldo Awal Otomatis Rp0)</h3>
+        <form id="um-create-form" class="sim-form-grid">
+          <div class="sim-field"><label for="um-new-name">Nama Usaha</label><input id="um-new-name" type="text" placeholder="mis. Toko Sembako Berkah" required /></div>
+          <div class="sim-field"><label for="um-new-owner">Nama Pemilik</label><input id="um-new-owner" type="text" placeholder="Nama lengkap pemilik" required /></div>
+          <div class="sim-field"><label for="um-new-type">Jenis Usaha</label>
+            <select id="um-new-type">
+              <option value="dagang">Dagang</option>
+              <option value="jasa">Jasa</option>
+              <option value="manufaktur">Manufaktur</option>
+            </select>
+          </div>
+          <div class="sim-field"><label for="um-new-method">Metode Persediaan</label>
+            <select id="um-new-method">
+              <option value="perpetual">Perpetual</option>
+              <option value="periodik">Periodik / Fisik</option>
+            </select>
+          </div>
+          <div class="sim-field"><label for="um-new-sector">Bidang Usaha</label><input id="um-new-sector" type="text" placeholder="mis. Kuliner, Retail, Desain" /></div>
+          <div class="sim-field"><label for="um-new-address">Alamat Usaha</label><input id="um-new-address" type="text" placeholder="Kota / Alamat singkat" /></div>
+          <div class="sim-field"><label for="um-new-period">Periode Pembukuan</label><input id="um-new-period" type="text" value="2026-12" /></div>
+          <div class="sim-field"><label for="um-new-start">Tanggal Mulai</label><input id="um-new-start" type="date" value="2026-12-25" /></div>
+          <div class="sim-field"><label for="um-new-currency">Mata Uang</label>
+            <select id="um-new-currency"><option value="IDR">IDR (Rp)</option><option value="USD">USD ($)</option></select>
+          </div>
+          <div class="sim-field"><label for="um-new-logo">Ikon / Logo Singkat</label><input id="um-new-logo" type="text" value="🏪" maxlength="4" /></div>
+          <div style="grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary btn-sm">Buat Usaha (Saldo Rp0)</button>
+            <button type="button" id="um-create-cancel" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface-soft);">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Empty State -->
+      <div id="um-empty-state" class="sim-card" style="text-align:center;">
+        <h3>Belum Ada Usaha Mandiri</h3>
+        <p style="font-size:.88rem;opacity:.85;">Mulai pembukuan usaha Anda sendiri dari nol. Tidak ada saldo bawaan dari PD Nusantara Niaga maupun simulasi akademik.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-um-open-create>+ Buat Usaha Baru</button>
+      </div>
+
+      <!-- Active Workspace -->
+      <div id="um-workspace" hidden>
+        <div class="sim-subtabs" role="tablist">
+          <button class="sim-subtab active" data-umtab="ringkasan" type="button">Ringkasan</button>
+          <button class="sim-subtab" data-umtab="input" type="button">Input Transaksi</button>
+          <button class="sim-subtab" data-umtab="jurnal" type="button">Jurnal &amp; Riwayat</button>
+          <button class="sim-subtab" data-umtab="bukubesar" type="button">Buku Besar &amp; NS</button>
+          <button class="sim-subtab" data-umtab="laporan" type="button">Laporan Keuangan</button>
+          <button class="sim-subtab" data-umtab="pengaturan" type="button">Kustomisasi &amp; Tutup Buku</button>
+        </div>
+
+        <div id="umpanel-ringkasan" class="um-panel active">
+          <div class="sim-kpi-grid" id="um-kpi-grid"></div>
+          <div class="sim-card">
+            <h3>Status Keseimbangan Usaha</h3>
+            <div id="um-balance-check" style="font-size:.85rem;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="um-export-csv">Ekspor Excel (.CSV)</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface-soft);" id="um-export-json">Backup Usaha (.JSON)</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="color:var(--text);border-color:var(--border);background:var(--surface-soft);" id="um-print-btn">Cetak / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="umpanel-input" class="um-panel">
+          <div class="sim-card">
+            <h3>Catat Transaksi Usaha (Double-Entry)</h3>
+            <div class="sim-field" style="margin-bottom:10px;">
+              <label for="um-tx-template">Template Cepat (20 Jenis Transaksi)</label>
+              <select id="um-tx-template"></select>
+            </div>
+            <div id="um-learn-box" style="margin-bottom:10px;"></div>
+            <form id="um-tx-form" class="sim-form-grid">
+              <div class="sim-field"><label for="um-tx-date">Tanggal</label><input id="um-tx-date" type="date" value="2026-12-25" required /></div>
+              <div class="sim-field"><label for="um-tx-ref">No. Transaksi / Bukti</label><input id="um-tx-ref" type="text" placeholder="mis. TRX-001" required /></div>
+              <div class="sim-field" style="grid-column:1 / -1;"><label for="um-tx-desc">Keterangan</label><input id="um-tx-desc" type="text" placeholder="mis. Setoran modal awal tunai" required /></div>
+              <div class="sim-field"><label for="um-tx-debit">Akun Debit</label><select id="um-tx-debit" required></select></div>
+              <div class="sim-field"><label for="um-tx-credit">Akun Kredit</label><select id="um-tx-credit" required></select></div>
+              <div class="sim-field"><label for="um-tx-amount">Nominal (Rp)</label><input id="um-tx-amount" type="number" min="1" step="1" required /></div>
+              <div class="sim-field" id="um-hpp-wrap" hidden><label for="um-tx-hpp">HPP / COGS Barang Terjual (Opsional)</label><input id="um-tx-hpp" type="number" min="0" step="1" placeholder="mis. 1200000" /></div>
+              <div class="sim-field" style="grid-column:1 / -1;"><label for="um-tx-note">Catatan / Bukti Tambahan (Opsional)</label><input id="um-tx-note" type="text" placeholder="mis. No. nota / transfer" /></div>
+              <div style="grid-column:1 / -1;">
+                <button type="submit" id="um-tx-submit" class="btn btn-primary btn-sm">Simpan Transaksi</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="umpanel-jurnal" class="um-panel">
+          <div class="sim-card">
+            <h3>Jurnal Umum &amp; Riwayat Transaksi</h3>
+            <div class="sim-table-wrap">
+              <table class="sim-table">
+                <thead><tr><th>Tgl</th><th>Bukti</th><th>Keterangan</th><th>Akun</th><th class="sim-num">Debit</th><th class="sim-num">Kredit</th><th>Aksi</th></tr></thead>
+                <tbody id="um-jurnal-body"></tbody>
+                <tfoot id="um-jurnal-foot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="umpanel-bukubesar" class="um-panel">
+          <div class="sim-card">
+            <h3>Buku Besar per Akun</h3>
+            <div class="sim-field" style="max-width:360px;margin-bottom:10px;"><label for="um-ledger-select">Pilih Akun</label><select id="um-ledger-select"></select></div>
+            <div class="sim-table-wrap"><table class="sim-table"><thead><tr><th>Tgl</th><th>Bukti</th><th>Keterangan</th><th class="sim-num">Debit</th><th class="sim-num">Kredit</th><th class="sim-num">Saldo</th></tr></thead><tbody id="um-ledger-body"></tbody></table></div>
+          </div>
+          <div class="sim-card">
+            <h3>Neraca Saldo</h3>
+            <div class="sim-table-wrap"><table class="sim-table"><thead><tr><th>Kode</th><th>Nama Akun</th><th class="sim-num">Debit</th><th class="sim-num">Kredit</th></tr></thead><tbody id="um-tb-body"></tbody><tfoot id="um-tb-foot"></tfoot></table></div>
+          </div>
+        </div>
+
+        <div id="umpanel-laporan" class="um-panel">
+          <div id="um-reports-container"></div>
+        </div>
+
+        <div id="umpanel-pengaturan" class="um-panel">
+          <div class="sim-card">
+            <h3>Tutup Buku Periode (Bulanan / Tahunan)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+              <input id="um-close-period" type="text" placeholder="mis. 2026-12" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);" />
+              <button type="button" id="um-close-btn" class="btn btn-primary btn-sm">Tutup Buku Sekarang</button>
+            </div>
+            <div id="um-closed-list"></div>
+          </div>
+
+          <div class="sim-card">
+            <h3>Kustomisasi Bagan Akun (COA)</h3>
+            <form id="um-coa-form" class="sim-form-grid" style="margin-bottom:12px;">
+              <div class="sim-field"><label for="um-acc-code">Kode Akun</label><input id="um-acc-code" type="text" placeholder="mis. 617" required /></div>
+              <div class="sim-field"><label for="um-acc-name">Nama Akun</label><input id="um-acc-name" type="text" placeholder="mis. Beban Internet" required /></div>
+              <div class="sim-field"><label for="um-acc-type">Kategori</label>
+                <select id="um-acc-type">
+                  <option value="aset">Aset</option>
+                  <option value="aset_tetap">Aset Tetap</option>
+                  <option value="utang">Utang</option>
+                  <option value="modal">Modal</option>
+                  <option value="prive">Prive</option>
+                  <option value="pendapatan">Pendapatan</option>
+                  <option value="hpp">HPP / BPP</option>
+                  <option value="beban">Beban</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-primary btn-sm">+ Tambah Akun</button></div>
+            </form>
+            <div class="sim-table-wrap"><table class="sim-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="um-coa-body"></tbody></table></div>
+          </div>
+
+          <div class="sim-card">
+            <h3>Daftar Produk &amp; Jasa</h3>
+            <form id="um-prod-form" class="sim-form-grid" style="margin-bottom:12px;">
+              <div class="sim-field"><label for="um-prod-name">Nama Produk/Jasa</label><input id="um-prod-name" type="text" required /></div>
+              <div class="sim-field"><label for="um-prod-buy">Harga Beli</label><input id="um-prod-buy" type="number" min="0" value="0" /></div>
+              <div class="sim-field"><label for="um-prod-sell">Harga Jual</label><input id="um-prod-sell" type="number" min="0" value="0" /></div>
+              <div class="sim-field"><label for="um-prod-stock">Stok</label><input id="um-prod-stock" type="number" min="0" value="0" /></div>
+              <div style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary btn-sm">+ Tambah Produk</button></div>
+            </form>
+            <div class="sim-table-wrap"><table class="sim-table"><thead><tr><th>Produk</th><th class="sim-num">Beli</th><th class="sim-num">Jual</th><th class="sim-num">Stok</th><th>Aksi</th></tr></thead><tbody id="um-prod-body"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. PERPUSTAKAAN MATERI DOSEN ==================== -->
+    <section id="view-perpustakaan" class="view">
+      <div class="page-head">
+        <h2>Perpustakaan Materi Dosen</h2>
+        <p>Pusat sumber resmi 5 PDF dosen yang sudah disinkronkan ke aplikasi, serta unggah dokumen referensi tambahan langsung dari Android.</p>
+      </div>
+      <div class="sim-card">
+        <h3>Unggah Dokumen Dosen Baru (PDF / DOCX / XLSX / PPTX / TXT)</h3>
+        <form id="lib-upload-form" class="sim-form-grid">
+          <div class="sim-field"><label for="lib-course-select">Mata Kuliah</label>
+            <select id="lib-course-select">
+              <option value="Pengantar Akuntansi">Pengantar Akuntansi</option>
+              <option value="Metode Periodik / Fisik">Metode Periodik / Fisik</option>
+              <option value="Metode Perpetual">Metode Perpetual</option>
+              <option value="Akuntansi Jasa">Akuntansi Jasa</option>
+              <option value="Akuntansi Keuangan & Lanjutan">Akuntansi Keuangan &amp; Lanjutan</option>
+            </select>
+          </div>
+          <div class="sim-field"><label for="lib-file-input">Pilih File dari HP</label><input id="lib-file-input" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.md,.csv" required /></div>
+          <div style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary btn-sm">Simpan &amp; Catat Versi Dokumen</button></div>
+        </form>
+        <div class="sim-note">Untuk file teks (.txt/.md/.csv), isi langsung dibaca dan dibandingkan antarversi. Untuk file biner (.pdf/.docx/.xlsx/.pptx), aplikasi jujur menandai status sebagai tersimpan lokal (tidak mengklaim tersinkronisasi penuh sebelum diverifikasi manual).</div>
+      </div>
+      <h3 style="margin:14px 0 8px;">5 PDF Resmi Dosen (Tersinkronisasi V3.0)</h3>
+      <div id="lib-official-list"></div>
+      <h3 style="margin:14px 0 8px;">Dokumen Tambahan Unggahan Anda</h3>
+      <div id="lib-user-list"></div>
+    </section>
   </main>
 
   <!-- BOTTOM NAVIGATION (ANDROID) -->
@@ -659,6 +870,14 @@
       <span class="bnav-icon">📈</span>
       <span class="bnav-label">Progres</span>
     </button>
+    <button class="bnav-item" data-nav="usaha" type="button">
+      <span class="bnav-icon">🏪</span>
+      <span class="bnav-label">Usaha</span>
+    </button>
+    <button class="bnav-item" data-nav="perpustakaan" type="button">
+      <span class="bnav-icon">📂</span>
+      <span class="bnav-label">Dokumen</span>
+    </button>
     <button class="bnav-item" data-nav="akun" type="button">
       <span class="bnav-icon">🎓</span>
       <span class="bnav-label">Akun</span>
@@ -672,6 +891,8 @@
   <script src="question-bank-data.js"></script>
   <script src="learning-center.js"></script>
   <script src="v2-modules.js"></script>
+  <script src="usaha-mandiri.js"></script>
+  <script src="perpustakaan-dosen.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
